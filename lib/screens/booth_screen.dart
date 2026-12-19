@@ -12,6 +12,7 @@ import '../models/booth_project.dart';
 import '../providers/booth_provider.dart';
 import '../providers/core_providers.dart';
 import '../services/fill_in.dart';
+import '../services/review_moments.dart';
 import '../services/strip.dart';
 import '../services/worker.dart';
 import '../theme.dart';
@@ -115,11 +116,14 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
         Telemetry.errorShown('nothing_ready');
         _say('Zatím není hotový žádný rámeček.');
       } else {
-        flow.end(await use(path) ? 'ok' : 'cancel');
+        final ok = await use(path);
+        flow.end(ok ? 'ok' : 'cancel');
+        if (ok) reviewSuccess('result_kept');
       }
     } on GalException {
       flow.end('error');
       Telemetry.errorShown('export');
+      reviewNegative('export');
       _say('Pás se nepodařilo uložit do Fotek.');
     } finally {
       flow.end('error'); // anything else that threw; no-op once ended

@@ -933,4 +933,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuMore => 'More options';
+
+  @override
+  String get rateApp => 'Rate the app';
 }

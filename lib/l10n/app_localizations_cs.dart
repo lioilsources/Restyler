@@ -934,4 +934,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get menuMore => 'Další volby';
+
+  @override
+  String get rateApp => 'Ohodnotit appku';
 }

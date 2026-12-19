@@ -186,5 +186,10 @@ final restylerDictionary = TelemetryDictionary(
         'layout': const EnumProp({'grid', 'strip'}),
       },
     ),
+    // Sent by ol1n_liveops through `Telemetry.track`.
+    ...TelemetryDictionary.liveOps(
+      coreActions: {'result_kept'},
+      moments: {'result_kept'},
+    ),
   },
 );
