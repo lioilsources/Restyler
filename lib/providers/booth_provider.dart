@@ -12,6 +12,7 @@ import '../services/errors.dart';
 import '../services/fill_in.dart';
 import '../services/photo.dart';
 import '../services/plan_builder.dart';
+import '../services/review_moments.dart';
 import '../services/worker.dart';
 import '../telemetry/restyle_runs.dart';
 import '../telemetry/telemetry_dictionary.dart';
@@ -416,6 +417,7 @@ class BoothNotifier extends Notifier<BoothState> {
         ),
       );
       Telemetry.errorShown(backendErrorKind(e));
+      reviewNegative('render');
       _restyles.end(_key(projectId, runId), backendRefusalResult(e));
       return;
     }
@@ -512,6 +514,7 @@ class BoothNotifier extends Notifier<BoothState> {
           .start(await _fit(ref.read(workerProvider), bytes), plan);
     } on Exception catch (e) {
       Telemetry.errorShown(backendErrorKind(e));
+      reviewNegative('render');
       _restyles.end(flowKey, backendRefusalResult(e));
       return backendErrorText(e);
     }
@@ -693,6 +696,7 @@ class BoothNotifier extends Notifier<BoothState> {
             ? 'queue_full'
             : 'render_failed',
       );
+      reviewNegative('render');
     }
     await _put(
       project.withRun(
@@ -717,6 +721,7 @@ class BoothNotifier extends Notifier<BoothState> {
     if (project == null) return;
     _restyles.end(_key(projectId, runId), 'lost');
     Telemetry.errorShown('lost');
+    reviewNegative('render');
     await _put(
       project.withRun(
         project

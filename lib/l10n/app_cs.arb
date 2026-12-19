@@ -307,5 +307,6 @@
   "statsToggleHint": "Bez fotek, textů a identifikátorů. Vypnutím se smaže i to, co čeká na odeslání.",
   "statsTesterOn": "Tohle zařízení se v statistikách hlásí jako testerské.",
   "statsTesterOff": "Tohle zařízení už se nehlásí jako testerské.",
-  "menuMore": "Další volby"
+  "menuMore": "Další volby",
+  "rateApp": "Ohodnotit appku"
 }

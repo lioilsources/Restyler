@@ -2,12 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/booth_project.dart';
 import '../providers/booth_provider.dart';
 import '../providers/core_providers.dart';
+import '../services/review_moments.dart';
 import '../theme.dart';
 import 'booth_screen.dart';
 import 'selfie_step.dart';
@@ -38,7 +40,9 @@ class HomeScreen extends ConsumerWidget {
                 child: const Text('Restyler'),
               )
             : const Text('Restyler'),
-        actions: [if (Telemetry.isConfigured) const _StatsMenu()],
+        actions: [
+          if (Telemetry.isConfigured || canOpenStorePage) const _MoreMenu(),
+        ],
       ),
       body: SafeArea(
         child: Column(
@@ -140,9 +144,10 @@ Future<void> _toggleTesterDevice(BuildContext context) async {
   );
 }
 
-/// The statistics switch; only in builds that can send them.
-class _StatsMenu extends StatelessWidget {
-  const _StatsMenu();
+/// "Rate the app" (the store page, never the native review dialog) and the
+/// statistics switch, only in builds that can send them.
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu();
 
   @override
   Widget build(BuildContext context) {
@@ -150,15 +155,25 @@ class _StatsMenu extends StatelessWidget {
     return PopupMenuButton<void>(
       tooltip: l10n.menuMore,
       itemBuilder: (_) => [
-        CheckedPopupMenuItem<void>(
-          checked: Telemetry.isEnabled,
-          onTap: () => Telemetry.setEnabled(!Telemetry.isEnabled),
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.statsToggle),
-            subtitle: Text(l10n.statsToggleHint),
+        if (canOpenStorePage)
+          PopupMenuItem<void>(
+            onTap: Ol1nLiveOps.review.openStorePage,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.star_outline),
+              title: Text(l10n.rateApp),
+            ),
           ),
-        ),
+        if (Telemetry.isConfigured)
+          CheckedPopupMenuItem<void>(
+            checked: Telemetry.isEnabled,
+            onTap: () => Telemetry.setEnabled(!Telemetry.isEnabled),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.statsToggle),
+              subtitle: Text(l10n.statsToggleHint),
+            ),
+          ),
       ],
     );
   }

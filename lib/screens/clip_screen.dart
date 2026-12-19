@@ -5,6 +5,8 @@ import 'package:gal/gal.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
+import '../services/review_moments.dart';
+
 /// A finished clip, looping.
 class ClipScreen extends StatefulWidget {
   const ClipScreen({super.key, required this.path, required this.title});
@@ -47,7 +49,9 @@ class _ClipScreenState extends State<ClipScreen> {
     try {
       await Gal.putVideo(widget.path);
       messenger.showSnackBar(const SnackBar(content: Text('Klip je ve Fotkách.')));
+      reviewSuccess('result_kept');
     } on GalException {
+      reviewNegative('export');
       messenger.showSnackBar(
         const SnackBar(content: Text('Klip se nepodařilo uložit do Fotek.')),
       );
