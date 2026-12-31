@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
 import '../l10n/l10n.dart';
+import '../services/review_moments.dart';
 
 /// A finished clip, looping.
 class ClipScreen extends StatefulWidget {
@@ -49,7 +50,9 @@ class _ClipScreenState extends State<ClipScreen> {
     try {
       await Gal.putVideo(widget.path);
       messenger.showSnackBar(SnackBar(content: Text(deviceL10n.clipSaved)));
+      reviewSuccess('result_kept');
     } on GalException {
+      reviewNegative('export');
       messenger.showSnackBar(
         SnackBar(content: Text(deviceL10n.clipSaveFailed)),
       );

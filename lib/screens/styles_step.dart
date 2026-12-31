@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:tsumiki_shared/tsumiki_shared.dart';
 
 import '../data/mixes.dart';
 import '../l10n/l10n.dart';
+import '../l10n/style_names.dart';
 import '../models/booth_project.dart';
 import '../providers/booth_provider.dart';
 import 'booth_screen.dart';
@@ -63,12 +65,19 @@ class _StylesStepState extends ConsumerState<StylesStep> {
 
   Future<void> _start() async {
     setState(() => _starting = true);
+    if (_mixId != null) Telemetry.feature('mix');
     final draft = ref.read(draftProvider);
+    if (draft.frames.any((f) => f.medium == RestyleMedium.photo)) {
+      Telemetry.feature('photo_medium');
+    }
     final id = await ref.read(boothProvider.notifier).start(draft);
     if (!mounted) return;
     ref.read(draftProvider.notifier).reset();
     await Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => BoothScreen(projectId: id)),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/booth'),
+        builder: (_) => BoothScreen(projectId: id),
+      ),
       (route) => route.isFirst,
     );
   }
@@ -80,10 +89,36 @@ class _StylesStepState extends ConsumerState<StylesStep> {
     final text = Theme.of(context).textTheme;
     final l = context.l10n;
     final matches = kRestyleStyles
-        .where((s) => restyleStyleMatchesQuery(s, _query))
-        .take(_query.isEmpty ? 24 : 96);
+        .where(
+          (s) =>
+              restyleStyleMatchesQuery(s, _query, shown: styleName(l, s.id)),
+        )
+        .take(96);
+    String sectionTitle(RestyleSection section) {
+      final title = switch (section) {
+        RestyleSection.epoch => l.sectionEpoch,
+        RestyleSection.artist => l.sectionArtist,
+        RestyleSection.medium => l.sectionMedium,
+      };
+      final n = kRestyleStyles
+          .where((s) => restyleSectionOf(s) == section)
+          .length;
+      return '$title ($n)';
+    }
+
+    Widget chips(Iterable<RestyleStyle> styles) => Wrap(
+      spacing: 8,
+      children: [
+        for (final s in styles)
+          FilterChip(
+            label: Text(styleName(l, s.id)),
+            selected: draft.frames.any((f) => f.styleId == s.id),
+            onSelected: (_) => _toggle(s),
+          ),
+      ],
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(l.stylesTitle)),
+      appBar: AppBar(title: Text(l.titleStyles)),
       body: SafeArea(
         child: Column(
           children: [
@@ -142,20 +177,34 @@ class _StylesStepState extends ConsumerState<StylesStep> {
                       hintText: l.searchStyle,
                       prefixIcon: const Icon(Icons.search),
                     ),
-                    onChanged: (v) => setState(() => _query = v),
+                    onChanged: (v) {
+                      if (v.isNotEmpty) Telemetry.feature('search');
+                      setState(() => _query = v);
+                    },
                   ),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final s in matches)
-                        FilterChip(
-                          label: Text(s.label),
-                          selected: draft.frames.any((f) => f.styleId == s.id),
-                          onSelected: (_) => _toggle(s),
-                        ),
-                    ],
-                  ),
+                  if (_query.isNotEmpty)
+                    chips(matches)
+                  else
+                    // Every style, in three collapsible sections: epochs and
+                    // artists by year, media by name.
+                    for (final section in RestyleSection.values)
+                      ExpansionTile(
+                        key: PageStorageKey('style-section-${section.name}'),
+                        tilePadding: EdgeInsets.zero,
+                        childrenPadding: const EdgeInsets.only(bottom: 8),
+                        expandedAlignment: Alignment.centerLeft,
+                        initiallyExpanded: section == RestyleSection.epoch,
+                        title: Text(sectionTitle(section)),
+                        children: [
+                          chips(
+                            restyleSectionStyles(
+                              section,
+                              (s) => styleName(l, s.id),
+                            ),
+                          ),
+                        ],
+                      ),
                 ],
               ),
             ),

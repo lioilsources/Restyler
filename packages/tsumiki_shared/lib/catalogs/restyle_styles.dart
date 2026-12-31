@@ -10,6 +10,12 @@
 /// not — both Restyle engines read prose). How they behave with an identity
 /// adapter in the graph is in `docs/restyle-flux-results.md`. The "Popular"
 /// group is contemporary looks added for this card without that measurement.
+/// Wave 7 of the Ol1nLLM registry (228 styles: cultures, artists, media) is
+/// appended at the end with its ids and `block` text verbatim; it was
+/// measured text-to-image only, not through the restyle graphs.
+///
+/// `label` is the neutral English name. Clients translate it by id (the
+/// Restyler app: `lib/l10n/app_*.arb`).
 ///
 /// The block is appended *after* the medium sentence: CLIP and T5 weight early
 /// tokens most, and the medium is the one thing that must not be argued
@@ -52,6 +58,7 @@ const kRestyleGroupAsia = 'Asia';
 const kRestyleGroupEurope = 'Europe';
 const kRestyleGroupAmericasOceania = 'Americas & Oceania';
 const kRestyleGroupAfricaNearEast = 'Africa & Near East';
+const kRestyleGroupMedia = 'Media & techniques';
 
 /// Display order of the sections.
 const kRestyleGroups = <String>[
@@ -61,6 +68,7 @@ const kRestyleGroups = <String>[
   kRestyleGroupEurope,
   kRestyleGroupAmericasOceania,
   kRestyleGroupAfricaNearEast,
+  kRestyleGroupMedia,
 ];
 
 const kRestyleStyles = <RestyleStyle>[
@@ -124,25 +132,11 @@ const kRestyleStyles = <RestyleStyle>[
 
   // ── Painters (Ol1nLLM style matrix, third wave, 2026-09-10) ─────────────
   RestyleStyle(
-    id: 'botticelli',
-    label: 'Botticelli',
-    group: kRestyleGroupPainters,
-    block:
-        'early renaissance tempera painting by Sandro Botticelli, graceful linear contours, long flowing golden hair, pale porcelain skin, transparent fluttering drapery, flowers and orange grove, gentle wistful expression, delicate pastel palette',
-  ),
-  RestyleStyle(
     id: 'davinci',
     label: 'Da Vinci (sfumato)',
     group: kRestyleGroupPainters,
     block:
         'portrait painting by Leonardo da Vinci, sfumato, soft smoky shadows without hard edges, enigmatic half smile, muted olive umber and dark green palette, hazy distant landscape, high renaissance oil on poplar',
-  ),
-  RestyleStyle(
-    id: 'davinci-chalk',
-    label: 'Da Vinci (red chalk study)',
-    group: kRestyleGroupPainters,
-    block:
-        'red chalk figure study by Leonardo da Vinci, sanguine on toned paper, fine parallel hatching, anatomical precision, unfinished sketch edges, faint mirror handwriting notes in the margin',
   ),
   RestyleStyle(
     id: 'elgreco',
@@ -278,13 +272,6 @@ const kRestyleStyles = <RestyleStyle>[
         'fauvist painting by Henri Matisse, wild unmixed colour, green stripe down the face, red and turquoise flat planes, loose broad brushstrokes, decorative patterned interior, joyful bold simplicity',
   ),
   RestyleStyle(
-    id: 'schiele',
-    label: 'Schiele',
-    group: kRestyleGroupPainters,
-    block:
-        'figure drawing by Egon Schiele, nervous jagged contour line, contorted angular pose, bony elongated hands, gouache and watercolour patches of orange red and sickly green on bare paper, empty white background, raw expressionist intensity',
-  ),
-  RestyleStyle(
     id: 'kubista',
     label: 'Kubista (cubo-expressionism)',
     group: kRestyleGroupPainters,
@@ -374,13 +361,6 @@ const kRestyleStyles = <RestyleStyle>[
     group: kRestyleGroupPainters,
     block:
         'paper cut-out by Henri Matisse, figure as a single flat cobalt blue silhouette cut from gouache-painted paper, simplified curving limbs, white background, scissors-cut edges, leaf and star shapes, jazz-like playfulness',
-  ),
-  RestyleStyle(
-    id: 'bacon',
-    label: 'Francis Bacon',
-    group: kRestyleGroupPainters,
-    block:
-        'painting by Francis Bacon, smeared distorted figure with blurred twisting face, seated inside a thin drawn cage of lines, flat orange or violet ground, raw fleshy pinks, isolated on a bare stage, visceral unease',
   ),
   RestyleStyle(
     id: 'warhol',
@@ -504,13 +484,6 @@ const kRestyleStyles = <RestyleStyle>[
     group: kRestyleGroupEurope,
     block:
         'roman fresco style, soft pastel colors, slightly weathered texture, classical drapery, calm idealized faces, muted earth and ochre palette, wall-painting look',
-  ),
-  RestyleStyle(
-    id: 'greek',
-    label: 'Classical Greek',
-    group: kRestyleGroupEurope,
-    block:
-        'classical greek inspired painting, idealized muscular anatomy, clean marble-like skin, balanced composition, soft drapery folds, harmonious proportions, muted earth tones',
   ),
   RestyleStyle(
     id: 'minoan',
@@ -666,13 +639,6 @@ const kRestyleStyles = <RestyleStyle>[
         'dogon sculptural style, elongated stylized figures, abstract geometric forms, strong vertical lines, earthy wood-like tones, ritualistic presence',
   ),
   RestyleStyle(
-    id: 'himba',
-    label: 'Himba (Namibia)',
-    group: kRestyleGroupAfricaNearEast,
-    block:
-        'himba inspired style, rich red ochre skin tones, minimal clothing emphasis, strong natural anatomy, warm desert light, textured skin details',
-  ),
-  RestyleStyle(
     id: 'maasai',
     label: 'Maasai',
     group: kRestyleGroupAfricaNearEast,
@@ -707,7 +673,1557 @@ const kRestyleStyles = <RestyleStyle>[
     block:
         'ancient near eastern hebrew inspired style, simple strong outlines, modest earth palette, solemn dignified figures, subtle patterned textiles, formal composition',
   ),
+
+  // ── Ol1nLLM style registry, wave 7 (2026-11-07): 228 styles measured on
+  // its 17 text-to-image models, kept by the user over the sheets. Not yet
+  // measured through the restyle graphs (identity adapter + depth).
+  // Asia
+  RestyleStyle(
+    id: 'tang-sancai',
+    label: 'Tang sancai',
+    group: kRestyleGroupAsia,
+    block:
+        'tang dynasty sancai glazed earthenware figurine, amber, cream and copper green lead glazes dripping over each other, molded robe folds, unglazed pale face, crackle sheen',
+  ),
+  RestyleStyle(
+    id: 'yamato-e',
+    label: 'Yamato-e (emaki)',
+    group: kRestyleGroupAsia,
+    block:
+        'yamato-e picture scroll, blown-off roof view from above, diagonal tatami and beams, band mist clouds of gold, tiny line-eye hook-nose court faces, heaped layered robes',
+  ),
+  RestyleStyle(
+    id: 'pattachitra',
+    label: 'Pattachitra (Odisha)',
+    group: kRestyleGroupAsia,
+    block:
+        'pattachitra painted on chalk-primed cloth, hard black outline, large elongated eyes, flat vermilion background, conch white, indigo and lamp black, lotus and floral border',
+  ),
+  RestyleStyle(
+    id: 'kano-screen',
+    label: 'Kano folding screen',
+    group: kRestyleGroupAsia,
+    block:
+        'kano school folding screen, blazing gold cloud ground, massive gnarled pine trunk in angular black ink strokes, muscular brush outline, malachite needles, panel seams',
+  ),
+  RestyleStyle(
+    id: 'nianhua',
+    label: 'Nianhua (New Year print)',
+    group: kRestyleGroupAsia,
+    block:
+        'chinese new year woodblock print, black key lines, hand-stenciled magenta, emerald and yellow, plump peony and carp, gold lucky symbols, symmetrical door panel layout',
+  ),
+  RestyleStyle(
+    id: 'kamasan-bali',
+    label: 'Kamasan (Bali)',
+    group: kRestyleGroupAsia,
+    block:
+        'kamasan balinese painting on primed cotton cloth, wayang profile figures with curling hands, fine black line, ochre, indigo and brick red, cloud swirl and flame fillers',
+  ),
+  RestyleStyle(
+    id: 'enso-zen',
+    label: 'Ensō (Zen)',
+    group: kRestyleGroupAsia,
+    block:
+        'zen ink painting on raw white paper, a single black enso circle of one dry brushstroke, vast empty space, splintering bristle marks, one small red seal',
+  ),
+  RestyleStyle(
+    id: 'madhubani',
+    label: 'Madhubani (Mithila)',
+    group: kRestyleGroupAsia,
+    block:
+        'madhubani painting on handmade paper, double black outlines hatched inside, every gap filled with fish and leaf patterns, flat turmeric yellow, indigo, vermilion and leaf green',
+  ),
+  RestyleStyle(
+    id: 'peking-opera-mask',
+    label: 'Peking opera (lianpu)',
+    group: kRestyleGroupAsia,
+    block:
+        'peking opera lianpu painted face, symmetrical bold makeup in red, black and white, sweeping brow and cheek shapes, pheasant feather headdress, embroidered silk collar',
+  ),
+  RestyleStyle(
+    id: 'nihonga',
+    label: 'Nihonga',
+    group: kRestyleGroupAsia,
+    block:
+        'nihonga painting on silk, granular crushed mineral pigments, soft outlineless modeling, pale flattened face, oyster white gofun, malachite and azurite, thin silver leaf mist',
+  ),
+  RestyleStyle(
+    id: 'warli',
+    label: 'Warli',
+    group: kRestyleGroupAsia,
+    block:
+        'warli painting, white rice paste on dark red-brown mud wall, stick figures made of two joined triangles, circular dance rows, simple dotted border',
+  ),
+  // Europe
+  RestyleStyle(
+    id: 'cave-painting',
+    label: 'Cave painting (Lascaux)',
+    group: kRestyleGroupEurope,
+    block:
+        'paleolithic cave painting on rough limestone wall, charcoal contour and blown red and yellow ochre, profile animal silhouettes, twisted perspective horns, cracked rock surface',
+  ),
+  RestyleStyle(
+    id: 'greek-vase-black',
+    label: 'Black-figure vase',
+    group: kRestyleGroupEurope,
+    block:
+        'attic black-figure pottery, glossy black silhouette figures on orange terracotta, fine incised lines, added white and purple details, meander border band',
+  ),
+  RestyleStyle(
+    id: 'etruscan-tomb',
+    label: 'Etruscan tomb (Tarquinia)',
+    group: kRestyleGroupEurope,
+    block:
+        'etruscan tomb wall fresco on pale plaster, profile dancers with almond eyes and long pointed hands, red-brown male and cream female skin, black contours, striped wave and laurel bands',
+  ),
+  RestyleStyle(
+    id: 'scythian-gold',
+    label: 'Scythian gold',
+    group: kRestyleGroupEurope,
+    block:
+        'scythian gold plaque, hammered repousse relief, animal style with coiled panther and stag folded legs, curling antlers into scrolls, solid gold on black, granulated edges',
+  ),
+  RestyleStyle(
+    id: 'roman-mosaic',
+    label: 'Roman mosaic',
+    group: kRestyleGroupEurope,
+    block:
+        'roman floor mosaic of small stone tesserae, visible grout lines, figure built from cut cubes, terracotta, ochre, black and white stones, guilloche braid border',
+  ),
+  RestyleStyle(
+    id: 'kells',
+    label: 'Book of Kells',
+    group: kRestyleGroupEurope,
+    block:
+        'insular gospel manuscript on vellum, interlace knotwork and triskele spirals, staring figure with stacked ribbon hair, orpiment yellow, verdigris, red lead and lichen purple, red dots',
+  ),
+  RestyleStyle(
+    id: 'urnes-viking',
+    label: 'Urnes (Viking)',
+    group: kRestyleGroupEurope,
+    block:
+        'urnes style viking wood carving, weathered dark oak relief, slender ribbon beast in looping figure-eight interlace, thin and thick lines contrast, tar-black ground',
+  ),
+  RestyleStyle(
+    id: 'bayeux',
+    label: 'Bayeux Tapestry',
+    group: kRestyleGroupEurope,
+    block:
+        'bayeux embroidery, wool stem stitch on bare linen strip, flat profile figures, terracotta, mustard and blue-green thread, horizontal frieze with narrow animal borders, stitched latin captions',
+  ),
+  RestyleStyle(
+    id: 'romanesque-fresco',
+    label: 'Romanesque fresco (Catalonia)',
+    group: kRestyleGroupEurope,
+    block:
+        'romanesque catalan apse fresco, hard black contours, staring frontal figure in almond mandorla, parallel fold lines, ultramarine, ochre and vermilion horizontal bands',
+  ),
+  RestyleStyle(
+    id: 'gothic-altarpiece',
+    label: 'Gothic altarpiece',
+    group: kRestyleGroupEurope,
+    block:
+        'gothic altarpiece panel, egg tempera on wood, tooled and punched gilt ground with halo patterns, soft rounded figures, carved tracery pinnacles, vermilion and azurite drapery',
+  ),
+  RestyleStyle(
+    id: 'pskov-icon',
+    label: 'Pskov icon',
+    group: kRestyleGroupEurope,
+    block:
+        'russian pskov icon, egg tempera on linden panel, cinnabar red ground, dark olive shadows with sharp white highlight strokes, faceted angular drapery, square-shouldered figure',
+  ),
+  RestyleStyle(
+    id: 'danse-macabre',
+    label: 'Danse macabre',
+    group: kRestyleGroupEurope,
+    block:
+        'late gothic woodcut, heavy black cut lines, parallel hatching, dancing skeletons leading the living by the hand, plain hand-colored ochre and red washes, gothic banner',
+  ),
+  RestyleStyle(
+    id: 'flemish-still-life',
+    label: 'Flemish still life (vanitas)',
+    group: kRestyleGroupEurope,
+    block:
+        'dutch and flemish vanitas oil painting, near-black ground, tight glazes, reflections on a glass roemer, peeled lemon, tarnished silver, snuffed candle, single raking window light',
+  ),
+  RestyleStyle(
+    id: 'rococo',
+    label: 'Rococo',
+    group: kRestyleGroupEurope,
+    block:
+        'rococo oil painting, feathery brushwork, powder pink, pale blue and pistachio, gilded rocaille shell scrolls framing the scene, floating putti, silk ruffles, swing garden',
+  ),
+  RestyleStyle(
+    id: 'neoclassicism',
+    label: 'Neoclassicism',
+    group: kRestyleGroupEurope,
+    block:
+        'neoclassical oil painting, invisible polished brushwork, marble-smooth sculpted figure, white chiton, doric columns, shallow frieze-like stage, cool grey wall, clear even light',
+  ),
+  RestyleStyle(
+    id: 'romanticism-storm',
+    label: 'Romantic storm',
+    group: kRestyleGroupEurope,
+    block:
+        'romantic oil painting, thick impasto sky, wrecked ship and towering waves, sulphur yellow and bruised indigo clouds, tiny figure against the sea, sweeping diagonal spray',
+  ),
+  RestyleStyle(
+    id: 'orientalism',
+    label: 'Orientalism (19th c.)',
+    group: kRestyleGroupEurope,
+    block:
+        'nineteenth century academic oil painting, cool blue iznik tile walls, carved mashrabiya screen light, brass lamp, silk carpet, polished detailed brushwork, warm amber interior',
+  ),
+  RestyleStyle(
+    id: 'victorian-fairy',
+    label: 'Victorian fairies',
+    group: kRestyleGroupEurope,
+    block:
+        'victorian fairy painting, minute oil detail, tiny winged folk among oversized foxgloves and mushrooms, moonlit dark green undergrowth, iridescent wings, sharp grass blades',
+  ),
+  RestyleStyle(
+    id: 'prerafael',
+    label: 'Pre-Raphaelites',
+    group: kRestyleGroupEurope,
+    block:
+        'pre-raphaelite oil painting, bright jewel glazes over wet white ground, crisp botanical detail in every flower of the meadow, medieval gowns, copper red flowing hair, viridian and madder',
+  ),
+  RestyleStyle(
+    id: 'arts-and-crafts',
+    label: 'Arts and Crafts (Morris)',
+    group: kRestyleGroupEurope,
+    block:
+        'arts and crafts woodblock wallpaper, flat dense interlaced acanthus and willow leaves, no empty ground, indigo, madder and weld yellow, stylized thrush among strawberries, thick even outline',
+  ),
+  RestyleStyle(
+    id: 'symbolism',
+    label: 'Symbolism',
+    group: kRestyleGroupEurope,
+    block:
+        'symbolist oil painting, jewel-dark ground incised with thin gold arabesque lines, pale androgynous figure, half-closed eyes, sphinx throne, lapis and garnet glazes',
+  ),
+  RestyleStyle(
+    id: 'nabis',
+    label: 'Nabis',
+    group: kRestyleGroupEurope,
+    block:
+        'nabi interior painting on cardboard, flat matte patches of oil, patterned wallpaper merging with patterned dress, mustard, plum and dull rose, dark contours, tilted floor',
+  ),
+  RestyleStyle(
+    id: 'expressionism-painting',
+    label: 'Expressionism (painting)',
+    group: kRestyleGroupEurope,
+    block:
+        'german expressionist oil painting, slashing visible strokes, thick black contours, unnatural cobalt and vermilion skin, acid yellow background, angular mask-like face',
+  ),
+  RestyleStyle(
+    id: 'dada-collage',
+    label: 'Dada collage',
+    group: kRestyleGroupEurope,
+    block:
+        'dada photomontage, cut black and white newspaper photographs, mismatched scale, torn paper edges, gluey magazine lettering, gears and fragments of faces, red accent shapes',
+  ),
+  RestyleStyle(
+    id: 'de-stijl',
+    label: 'De Stijl',
+    group: kRestyleGroupEurope,
+    block:
+        'de stijl neoplastic composition, thick black orthogonal grid, flat red, blue and yellow rectangles on white, no curves, no shading, figure reduced to rectangular planes',
+  ),
+  RestyleStyle(
+    id: 'bauhaus-poster',
+    label: 'Bauhaus poster',
+    group: kRestyleGroupEurope,
+    block:
+        'bauhaus lithograph poster, circle, square and triangle construction, red, black and cream, diagonal sans-serif bars, figure built from ruled geometry, flat ink',
+  ),
+  RestyleStyle(
+    id: 'socialist-realism',
+    label: 'Socialist realism',
+    group: kRestyleGroupEurope,
+    block:
+        'socialist realist oil painting, broad academic brushwork, low heroic viewpoint, worker in overalls, wheat field and red banners, sunlit vermilion and cobalt, upward gaze',
+  ),
+  RestyleStyle(
+    id: 'polish-poster',
+    label: 'Polish School of Posters',
+    group: kRestyleGroupEurope,
+    block:
+        'polish poster school gouache, rough dry-brush shapes, single surreal visual metaphor, hand-scrawled lettering, ragged paper grain, muted background with one acid accent',
+  ),
+  RestyleStyle(
+    id: 'memphis-80s',
+    label: 'Memphis',
+    group: kRestyleGroupEurope,
+    block:
+        '1980s memphis design, flat pastel mint and pink fields, black squiggle bacterio laminate, black dots, zigzag bands, terrazzo chips, primitive geometric blocks, hard shadows',
+  ),
+  // Americas & Oceania
+  RestyleStyle(
+    id: 'nazca',
+    label: 'Nazca polychrome',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        'nazca polychrome slip pottery, flat burnished colors in black outline, stylized hummingbirds and spotted cats, cream, terracotta, grey and violet-black, rounded bowl band',
+  ),
+  RestyleStyle(
+    id: 'moche',
+    label: 'Moche pottery',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        'moche fineline pottery, cream slip with red-brown painted figures, thin calligraphic line, profile warriors and runners, stirrup spout vessel curve, dotted background fillers',
+  ),
+  RestyleStyle(
+    id: 'haida-formline',
+    label: 'Haida formline',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        'haida formline painting, swelling black primary lines, ovoid eyes and u-forms, red secondary lines, unpainted cream cedar ground, split symmetrical crest figure',
+  ),
+  RestyleStyle(
+    id: 'hudson-river',
+    label: 'Hudson River School',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        'hudson river school oil landscape, wide valley vista, tiny figure at the foreground crag, gnarled oak frame, golden hazy sunset light, glassy river, crisp distant ridges',
+  ),
+  RestyleStyle(
+    id: 'navajo-sand',
+    label: 'Navajo sandpainting',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        'navajo sandpainting, fine colored sand on tan ground, tall rectangular yei figures in symmetrical rows, white, black, blue, yellow and red, encircling rainbow guardian',
+  ),
+  RestyleStyle(
+    id: 'precisionism',
+    label: 'Precisionism',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        'american precisionist oil painting, razor-clean factory edges, smokestacks and steel ducts, flattened planes, smooth unbrushed surface, pale steel blue, rust red and cream',
+  ),
+  RestyleStyle(
+    id: 'inuit-printmaking',
+    label: 'Inuit stonecut (Kinngait)',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        'inuit stonecut and stencil print on white washi paper, flat silhouette figures with no shading, feathered shapes radiating outward, two or three inks of black, red and blue, wide empty ground',
+  ),
+  RestyleStyle(
+    id: 'psychedelic-poster',
+    label: 'Psychedelic poster',
+    group: kRestyleGroupAmericasOceania,
+    block:
+        '1960s psychedelic concert poster, swelling melting letterforms, flowing hair turning into lines, vibrating complementary orange and electric blue, magenta and lime, screenprinted flat ink',
+  ),
+  // Africa & Near East
+  RestyleStyle(
+    id: 'san-rock-art',
+    label: 'San rock art',
+    group: kRestyleGroupAfricaNearEast,
+    block:
+        'san rock art on sandstone overhang, red ochre and white shaded eland, thin elongated running figures with bows, fine brush line, flaking stone surface',
+  ),
+  RestyleStyle(
+    id: 'armenian-manuscript',
+    label: 'Armenian manuscript (Cilicia)',
+    group: kRestyleGroupAfricaNearEast,
+    block:
+        'cilician armenian gospel manuscript on vellum, lapis blue fields, tall canon tables, slender figures, vine and peacock marginalia, bird-shaped initial letters, carmine and gold',
+  ),
+  RestyleStyle(
+    id: 'benin-bronze',
+    label: 'Benin plaque',
+    group: kRestyleGroupAfricaNearEast,
+    block:
+        'benin court brass plaque, lost-wax cast high relief, frontal figure with stacked coral bead collar, punched quatrefoil ground, dark green-brown patina, rosette corner studs',
+  ),
+  RestyleStyle(
+    id: 'kuba-cloth',
+    label: 'Kuba (raffia cloth)',
+    group: kRestyleGroupAfricaNearEast,
+    block:
+        'kuba raffia cut-pile velvet cloth, tufted soft surface, interrupted diamond and zigzag grids, dark brown on natural straw, deliberate irregular pattern breaks',
+  ),
+  RestyleStyle(
+    id: 'ndebele',
+    label: 'Ndebele (house painting)',
+    group: kRestyleGroupAfricaNearEast,
+    block:
+        'ndebele house mural, thick black outlines on white limewash, stepped geometric architectural panels, saturated yellow, turquoise, magenta and green, razor-straight painted edges',
+  ),
+  RestyleStyle(
+    id: 'tingatinga',
+    label: 'Tingatinga',
+    group: kRestyleGroupAfricaNearEast,
+    block:
+        'tingatinga bicycle enamel paint on square board, glossy flat color, plain bright sky background, naive giraffes and birds with dotted skin, thick outline, turquoise and tangerine',
+  ),
+  // Painters and artists, by birth year
+  RestyleStyle(
+    id: 'van-eyck',
+    label: 'Van Eyck — oil glazes',
+    group: kRestyleGroupPainters,
+    block:
+        'early netherlandish oil painting by Jan van Eyck, luminous transparent glazes, microscopic detail, jewel-like crimson and deep green, crisp textile folds, cool even light, enamel-smooth panel surface',
+  ),
+  RestyleStyle(
+    id: 'bosch',
+    label: 'Bosch — panoramic allegory',
+    group: kRestyleGroupPainters,
+    block:
+        'oil panel painting by Hieronymus Bosch, high panoramic viewpoint, swarming tiny figures across the surface, pale pink and sea-green palette, thin translucent paint, fantastical hybrid forms, crackled oak panel',
+  ),
+  RestyleStyle(
+    id: 'durer-engraving',
+    label: 'Dürer — copper engravings',
+    group: kRestyleGroupPainters,
+    block:
+        'copper engraving by Albrecht Dürer, black ink on cream paper, dense cross-hatching, swelling burin lines, sharp contour, fine parallel modelling, northern renaissance precision, crisp printed plate surface',
+  ),
+  RestyleStyle(
+    id: 'bruegel',
+    label: 'Bruegel — village from above',
+    group: kRestyleGroupPainters,
+    block:
+        'oil panel painting by Pieter Bruegel the Elder, elevated distant viewpoint, small stocky figures, muted earthy browns with cold grey-green, flat clear daylight, deep receding landscape, thin dry paint on oak panel',
+  ),
+  RestyleStyle(
+    id: 'caravaggio',
+    label: 'Caravaggio — figures from the dark',
+    group: kRestyleGroupPainters,
+    block:
+        'tenebrist oil painting by Caravaggio, single hard raking light from upper left, figures emerging from pure black, ordinary unidealised models, sharp shadow edge, earthy red and ochre, dark smooth canvas',
+  ),
+  RestyleStyle(
+    id: 'velazquez',
+    label: 'Velázquez — silvery palette',
+    group: kRestyleGroupPainters,
+    block:
+        'court portrait painting by Diego Velázquez, silvery grey palette, restrained blacks and rose, loose shorthand brushstrokes that resolve at a distance, airy neutral background, thin fluid oil paint on canvas',
+  ),
+  RestyleStyle(
+    id: 'fragonard',
+    label: 'Fragonard — playful brush',
+    group: kRestyleGroupPainters,
+    block:
+        'rococo oil painting by Jean-Honoré Fragonard, feathery playful brushwork, pastel pink, peach and sea-green, frothy foliage light, soft powdery atmosphere, swift flickering touches on canvas',
+  ),
+  RestyleStyle(
+    id: 'blake',
+    label: 'Blake — colour prints',
+    group: kRestyleGroupPainters,
+    block:
+        'colour-printed relief etching by William Blake, elongated muscular figures, flamelike rhythmic outlines, mottled pigment, hand-tinted watercolour washes in ochre and blue, reticulated printed paper surface',
+  ),
+  RestyleStyle(
+    id: 'hokusai',
+    label: 'Hokusai — manga sketches',
+    group: kRestyleGroupPainters,
+    block:
+        'woodblock sketchbook page by Katsushika Hokusai, nimble calligraphic brush line, black outline with pale grey and soft pink tone, comic candid gesture, sparse empty ground, warm washi paper',
+  ),
+  RestyleStyle(
+    id: 'friedrich',
+    label: 'Friedrich — misty landscape',
+    group: kRestyleGroupPainters,
+    block:
+        'german romantic oil painting by Caspar David Friedrich, vast hazy depth, cold grey-blue and violet dusk tones, silhouetted forms against pale sky, still symmetrical composition, thin smooth paint',
+  ),
+  RestyleStyle(
+    id: 'turner',
+    label: 'Turner — dissolving light',
+    group: kRestyleGroupPainters,
+    block:
+        'late oil painting by J. M. W. Turner, forms dissolved into blazing light, swirling vortex of yellow and white, scumbled translucent veils, barely any contour, rough scraped impasto surface',
+  ),
+  RestyleStyle(
+    id: 'hiroshige',
+    label: 'Hiroshige — bokashi',
+    group: kRestyleGroupPainters,
+    block:
+        'ukiyo-e woodblock landscape print by Utagawa Hiroshige, bokashi gradient from deep indigo into pale sky, flat colour shapes, thin dark outline, slanting fine line rhythm, soft washi paper grain',
+  ),
+  RestyleStyle(
+    id: 'kuniyoshi',
+    label: 'Kuniyoshi — warrior prints',
+    group: kRestyleGroupPainters,
+    block:
+        'ukiyo-e warrior print by Utagawa Kuniyoshi, explosive packed composition filling the sheet, bold swirling black line, dense interlocking patterns, saturated red and indigo, heavy muscular action, woodblock ink texture',
+  ),
+  RestyleStyle(
+    id: 'dore',
+    label: 'Doré — wood engraving',
+    group: kRestyleGroupPainters,
+    block:
+        'wood engraving after Gustave Doré, dense parallel hatching, dramatic theatrical light against deep black, sweeping vast depth, black ink on white book paper',
+  ),
+  RestyleStyle(
+    id: 'whistler',
+    label: 'Whistler — nocturne',
+    group: kRestyleGroupPainters,
+    block:
+        'nocturne by James McNeill Whistler, tonal harmony of blue and silver, thin liquid paint washed across canvas, vague dissolved shapes in fog, near monochrome, sparse flecks of gold, smooth veiled surface',
+  ),
+  RestyleStyle(
+    id: 'yoshitoshi',
+    label: 'Yoshitoshi — last of ukiyo-e',
+    group: kRestyleGroupPainters,
+    block:
+        'meiji woodblock print by Tsukioka Yoshitoshi, dramatic twisting pose, nervous elegant line, restrained muted palette with sudden red accent, sparse gradient ground, fine woodgrain printed on paper',
+  ),
+  RestyleStyle(
+    id: 'cassatt',
+    label: 'Cassatt — pastel and Japanese framing',
+    group: kRestyleGroupPainters,
+    block:
+        'pastel by Mary Cassatt, asymmetric japanese-print cropping, high tilted viewpoint, soft hatched chalk strokes, tender pink and pale green, flat patterned areas, velvety toned paper surface',
+  ),
+  RestyleStyle(
+    id: 'repin',
+    label: 'Repin — Russian realism',
+    group: kRestyleGroupPainters,
+    block:
+        'russian realist oil painting by Ilya Repin, psychological character study, weathered faces, sombre browns and grey daylight, solid vigorous brushwork, open-air naturalism, thick earthy canvas surface',
+  ),
+  RestyleStyle(
+    id: 'rousseau',
+    label: 'Rousseau — naive jungle',
+    group: kRestyleGroupPainters,
+    block:
+        'naive oil painting by Henri Rousseau, oversized flat layered leaves, dozens of graded greens, stiff frontal figures, crisp hard-edged shapes, dense airless space, smooth enamel paint',
+  ),
+  RestyleStyle(
+    id: 'ales',
+    label: 'Aleš — Czech national drawing',
+    group: kRestyleGroupPainters,
+    block:
+        'czech pen drawing by Mikoláš Aleš, hard firm contour, lunette-like decorative composition, simple sparse hatching, flat folk ornament, restrained ochre tint, sgraffito-like cream surface',
+  ),
+  RestyleStyle(
+    id: 'larsson',
+    label: 'Larsson — Swedish home',
+    group: kRestyleGroupPainters,
+    block:
+        'watercolour illustration by Carl Larsson, firm flowing ink outline, clear light washes, swedish red and pale green, airy white ground, flat decorative patterning, fresh sunlit paper',
+  ),
+  RestyleStyle(
+    id: 'malczewski',
+    label: 'Malczewski — Polish Symbolism',
+    group: kRestyleGroupPainters,
+    block:
+        'polish symbolist oil painting by Jacek Malczewski, hard sharp academic drawing, dry bright daylight, grassy ochre and cold blue, flat theatrical staging, enigmatic stillness, thin precise paint',
+  ),
+  RestyleStyle(
+    id: 'sargent',
+    label: 'Sargent — bravura brushwork',
+    group: kRestyleGroupPainters,
+    block:
+        'portrait painting by John Singer Sargent, long bravura wet brushstrokes, glinting white satin highlights, dark tonal background, elegant loose edges, confident impasto accents on smooth canvas',
+  ),
+  RestyleStyle(
+    id: 'vrubel',
+    label: 'Vrubel — crystalline facets',
+    group: kRestyleGroupPainters,
+    block:
+        'symbolist oil painting by Mikhail Vrubel, crystalline faceted brush planes, mosaic of shattered strokes, deep violet and dusky blue with gleaming pearl, heavy palette-knife impasto',
+  ),
+  RestyleStyle(
+    id: 'ensor',
+    label: 'Ensor — masks',
+    group: kRestyleGroupPainters,
+    block:
+        'expressionist painting by James Ensor, grotesque masklike faces, acid reds, greens and whites, crowded shallow space, scratchy nervous line, crusted raw impasto',
+  ),
+  RestyleStyle(
+    id: 'sorolla',
+    label: 'Sorolla — Mediterranean sun',
+    group: kRestyleGroupPainters,
+    block:
+        'oil painting by Joaquín Sorolla, blazing mediterranean sunlight, luminous whites with violet shadows, broad fluid wet strokes, sparkling reflections, intense warm-cool contrast, thick loose paint',
+  ),
+  RestyleStyle(
+    id: 'hammershoi',
+    label: 'Hammershøi — grey silence',
+    group: kRestyleGroupPainters,
+    block:
+        'oil painting by Vilhelm Hammershøi, near monochrome pearl greys, soft cool window light, empty stillness, reduced geometric composition, blurred quiet edges, muted thin dry brushwork',
+  ),
+  RestyleStyle(
+    id: 'rackham',
+    label: 'Rackham — sepia fairy tales',
+    group: kRestyleGroupPainters,
+    block:
+        'edwardian book illustration by Arthur Rackham, sinuous sepia pen line, muted transparent watercolour washes, gnarled knotty contours, dusty brown and grey-green, aged paper',
+  ),
+  RestyleStyle(
+    id: 'wyspianski',
+    label: 'Wyspiański — pastel Art Nouveau',
+    group: kRestyleGroupPainters,
+    block:
+        'polish art nouveau pastel by Stanisław Wyspiański, sensitive sweeping contour, bare toned paper left unworked, soft blue and ochre chalk strokes, decorative outline, delicate dry powdery texture',
+  ),
+  RestyleStyle(
+    id: 'kupka-early',
+    label: 'Kupka — spectrum',
+    group: kRestyleGroupPainters,
+    block:
+        'symbolist painting by František Kupka, figure modelled in vertical planes of colour, spectral rainbow shifts, thin rhythmic drawn contour, glowing violet and orange, smooth dreamlike paint',
+  ),
+  RestyleStyle(
+    id: 'preisler',
+    label: 'Preisler — Art Nouveau symbolism',
+    group: kRestyleGroupPainters,
+    block:
+        'czech art nouveau symbolist oil painting by Jan Preisler, muted blue-green and dusky turquoise, soft decorative contours, flattened dreamy space, melancholy stillness, thin matte brushwork',
+  ),
+  RestyleStyle(
+    id: 'bilibin',
+    label: 'Bilibin — Russian fairy tales',
+    group: kRestyleGroupPainters,
+    block:
+        'russian fairytale illustration by Ivan Bilibin, thick black contour lines, flat watercolour fills, decorative ornamental border, folk embroidery patterns, muted ochre and teal, printed book page surface',
+  ),
+  RestyleStyle(
+    id: 'klee',
+    label: 'Klee — colour grids',
+    group: kRestyleGroupPainters,
+    block:
+        'painting by Paul Klee, grid of soft glowing colour squares, childlike thin wandering line, hieroglyphic signs, muted warm watercolour washes, dry chalky textured ground',
+  ),
+  RestyleStyle(
+    id: 'kirchner',
+    label: 'Kirchner — Die Brücke',
+    group: kRestyleGroupPainters,
+    block:
+        'german expressionist oil painting by Ernst Ludwig Kirchner, sharp jagged angles, acid pink and poison green, elongated masklike faces, slashing hatched brushstrokes, raw unblended paint',
+  ),
+  RestyleStyle(
+    id: 'marc',
+    label: 'Marc — colour prisms',
+    group: kRestyleGroupPainters,
+    block:
+        'expressionist painting by Franz Marc, prismatic intersecting colour planes, saturated cobalt blue, crimson and yellow, curved rhythmic contours, crystalline fractured space, flat bright oil paint',
+  ),
+  RestyleStyle(
+    id: 'leger',
+    label: 'Léger — tubular figures',
+    group: kRestyleGroupPainters,
+    block:
+        'painting by Fernand Léger, tubular machine-like figures, thick black outline, flat red, yellow and blue, stark white ground, offset colour bands, smooth poster-flat paint',
+  ),
+  RestyleStyle(
+    id: 'de-chirico',
+    label: 'De Chirico — metaphysical piazza',
+    group: kRestyleGroupPainters,
+    block:
+        'metaphysical painting by Giorgio de Chirico, deep empty perspective, long raking shadows, arcades, featureless mannequin forms, dark green-blue sky, hot ochre ground, flat dry paint',
+  ),
+  RestyleStyle(
+    id: 'grant-wood',
+    label: 'Grant Wood — Regionalism',
+    group: kRestyleGroupPainters,
+    block:
+        'american regionalist oil painting by Grant Wood, smooth rounded sculpted forms, hard precise detail, flemish-style polish, soft green and ochre, decorative patterned stippling, enamel-smooth panel surface',
+  ),
+  RestyleStyle(
+    id: 'miro',
+    label: 'Miró — biomorphic signs',
+    group: kRestyleGroupPainters,
+    block:
+        'painting by Joan Miró, floating biomorphic shapes, thin black wire lines, spots of pure red, blue and yellow, scattered star signs, open washed ground, childlike flatness',
+  ),
+  RestyleStyle(
+    id: 'toyen',
+    label: 'Toyen — Surrealism',
+    group: kRestyleGroupPainters,
+    block:
+        'czech surrealist painting by Toyen, smoky diffused grey and sand tones, sprayed veiled forms, ghostly dissolving outlines, empty open space, smooth matte canvas surface',
+  ),
+  RestyleStyle(
+    id: 'burian',
+    label: 'Burian — warm realism',
+    group: kRestyleGroupPainters,
+    block:
+        'illustration by Zdeněk Burian, warm naturalistic realism, broad confident brushwork, rich amber and earth tones, soft atmospheric depth, matte painted book plate surface',
+  ),
+  RestyleStyle(
+    id: 'bearden',
+    label: 'Bearden — collage',
+    group: kRestyleGroupPainters,
+    block:
+        'photomontage collage by Romare Bearden, cut magazine photographs and coloured paper, fragmented mismatched faces, abrupt scale shifts, flat torn shapes, visible glue seams',
+  ),
+  RestyleStyle(
+    id: 'trnka',
+    label: 'Trnka — puppet fairy tales',
+    group: kRestyleGroupPainters,
+    block:
+        'czech fairytale illustration by Jiří Trnka, soft rounded puppet-like figures, tender simple faces, muted warm tempera, gentle folk colour, dreamy blurred background, matte textured paper',
+  ),
+  RestyleStyle(
+    id: 'wyeth',
+    label: 'Wyeth — tempera',
+    group: kRestyleGroupPainters,
+    block:
+        'egg tempera painting by Andrew Wyeth, thousands of fine dry hatched strokes, faded straw and umber, cold pale light, sparse austere composition, chalky matte panel surface',
+  ),
+  RestyleStyle(
+    id: 'jacob-lawrence',
+    label: 'Lawrence — flat tempera',
+    group: kRestyleGroupPainters,
+    block:
+        'painting by Jacob Lawrence, casein tempera on hardboard, flat matte colour shapes, angular faceted figures, saturated red, yellow and blue with black, rhythmic repeated forms',
+  ),
+  RestyleStyle(
+    id: 'beksinski',
+    label: 'Beksiński — dystopia',
+    group: kRestyleGroupPainters,
+    block:
+        'dystopian oil painting by Zdzisław Beksiński, rust brown and bone ochre haze, crumbling eroded forms, skeletal decay, dry luminous dust, meticulous fine brushwork on hardboard',
+  ),
+  RestyleStyle(
+    id: 'kusama',
+    label: 'Kusama — polka dots',
+    group: kRestyleGroupPainters,
+    block:
+        'painting by Yayoi Kusama, obsessive polka dots covering every surface, repeating infinity net loops, stark yellow and black, hypnotic all-over pattern, flat glossy acrylic',
+  ),
+  RestyleStyle(
+    id: 'born',
+    label: 'Born — caricature',
+    group: kRestyleGroupPainters,
+    block:
+        'czech caricature illustration by Adolf Born, tall elongated figures, long noses, scratchy nervous pen line, soft pastel watercolour washes, witty flat staging, grainy paper',
+  ),
+  RestyleStyle(
+    id: 'moebius',
+    label: 'Moebius — fine line',
+    group: kRestyleGroupPainters,
+    block:
+        'french comic art by Moebius, fine even pen line, delicate stippling and hatching, soft pastel flat colour, spacious clean composition, airy luminous light, smooth printed paper',
+  ),
+  RestyleStyle(
+    id: 'giger',
+    label: 'Giger — biomechanics',
+    group: kRestyleGroupPainters,
+    block:
+        'biomechanical airbrush painting by H. R. Giger, monochrome grey ink, fused organic and machine forms, ribbed tubular surfaces, smooth sprayed gradients, stencilled edges',
+  ),
+  RestyleStyle(
+    id: 'murakami',
+    label: 'Murakami — Superflat',
+    group: kRestyleGroupPainters,
+    block:
+        'superflat painting by Takashi Murakami, seamless flat colour, repeating grinning flower pattern, candy rainbow palette, thick clean outline, glossy lacquered surface',
+  ),
+  RestyleStyle(
+    id: 'kehinde-wiley',
+    label: 'Wiley — floral backdrop',
+    group: kRestyleGroupPainters,
+    block:
+        'portrait painting by Kehinde Wiley, photorealistic frontal figure, saturated ornamental baroque floral wallpaper behind, tendrils growing over the body, glossy oil, crisp high-contrast skin',
+  ),
+  // Media and techniques
+  RestyleStyle(
+    id: 'airbrush',
+    label: 'Airbrush',
+    group: kRestyleGroupMedia,
+    block:
+        'airbrush illustration on smooth board, no visible strokes, seamless gradients and fine spray falloff, polished chrome-like highlights, 1980s finish',
+  ),
+  RestyleStyle(
+    id: 'acrylic-pour',
+    label: 'Acrylic pour (fluid art)',
+    group: kRestyleGroupMedia,
+    block:
+        'acrylic pour on canvas, poured fluid paint without brush, marbled swirls and cell patterns, metallic pigment veins, glossy resin-like surface',
+  ),
+  RestyleStyle(
+    id: 'acrylic-flat',
+    label: 'Acrylic — flat fields',
+    group: kRestyleGroupMedia,
+    block:
+        'flat acrylic painting on board, even opaque brushwork, saturated colors with crisp hard edges, matte smooth surface without texture',
+  ),
+  RestyleStyle(
+    id: 'watercolor-ink-line',
+    label: 'Watercolour with ink line',
+    group: kRestyleGroupMedia,
+    block:
+        'watercolor and ink line on sketchbook paper, thin loose pen line, light transparent wash overrunning the outlines, white paper left open',
+  ),
+  RestyleStyle(
+    id: 'watercolor-wet',
+    label: 'Watercolour — wet on wet',
+    group: kRestyleGroupMedia,
+    block:
+        'wet-on-wet watercolor on cold-press paper, soft loaded brush washes, bleeding edges and pigment blooms, white of the paper preserved, granulating pigment',
+  ),
+  RestyleStyle(
+    id: 'watercolor-dry',
+    label: 'Watercolour — dry brush',
+    group: kRestyleGroupMedia,
+    block:
+        'dry-brush watercolor on rough paper, scratchy broken strokes, grainy skipped pigment with layered washed shadows, tooth of the paper visible',
+  ),
+  RestyleStyle(
+    id: 'calligraphy-arabic',
+    label: 'Arabic calligraphy (thuluth)',
+    group: kRestyleGroupMedia,
+    block:
+        'arabic thuluth calligraphy on burnished paper, elongated strokes from an angled reed pen, gold illuminated ornament, deep blue ink',
+  ),
+  RestyleStyle(
+    id: 'ascii-art',
+    label: 'ASCII art',
+    group: kRestyleGroupMedia,
+    block:
+        'ascii art, monospaced text characters as tone, rows of glyphs, green phosphor on black terminal screen',
+  ),
+  RestyleStyle(
+    id: 'batik',
+    label: 'Batik',
+    group: kRestyleGroupMedia,
+    block:
+        'batik on cotton cloth, hot wax resist lines, crackled dye veins, indigo and brown dye, softly bleeding edges',
+  ),
+  RestyleStyle(
+    id: 'tie-dye',
+    label: 'Tie-dye',
+    group: kRestyleGroupMedia,
+    block:
+        'tie-dye on cotton fabric, bound and dyed folds, spiral radiating rings, bleeding rainbow dye edges, soft cloth surface',
+  ),
+  RestyleStyle(
+    id: 'stained-concrete',
+    label: 'Concrete',
+    group: kRestyleGroupMedia,
+    block:
+        'cast concrete, rough grey surface, board-formed imprint lines, air holes and stained seepage',
+  ),
+  RestyleStyle(
+    id: 'blueprint',
+    label: 'Blueprint',
+    group: kRestyleGroupMedia,
+    block:
+        'blueprint on cyanotype paper, thin white technical lines, dimension marks, fine grid, deep blue ground',
+  ),
+  RestyleStyle(
+    id: 'bronze',
+    label: 'Bronze',
+    group: kRestyleGroupMedia,
+    block:
+        'cast bronze sculpture, modelled tool marks, green-brown patina in recesses, polished highlights on raised edges, dark metal surface',
+  ),
+  RestyleStyle(
+    id: 'brush-lettering',
+    label: 'Brush lettering',
+    group: kRestyleGroupMedia,
+    block:
+        'brush lettering on paper, flexible brush pen, thick downstrokes and thin upstrokes, watercolor gradient inside strokes, dry streaked ends',
+  ),
+  RestyleStyle(
+    id: 'cel-shaded',
+    label: 'Cel shading',
+    group: kRestyleGroupMedia,
+    block:
+        'cel shaded render, two-step hard shadows, flat paint fills, thick clean black outline',
+  ),
+  RestyleStyle(
+    id: 'calligraphy-chinese',
+    label: 'Chinese calligraphy (kaishu)',
+    group: kRestyleGroupMedia,
+    block:
+        'chinese regular script calligraphy on xuan paper, angular brush strokes in black ink, vertical columns, red seal stamp, absorbent paper grain',
+  ),
+  RestyleStyle(
+    id: 'conte',
+    label: 'Conté on toned paper',
+    group: kRestyleGroupMedia,
+    block:
+        'conte crayon drawing on grey toned paper, black and white chalk strokes, red-brown accents, hatched modelling, paper tone as midtone',
+  ),
+  RestyleStyle(
+    id: 'copperplate',
+    label: 'Copperplate script',
+    group: kRestyleGroupMedia,
+    block:
+        'copperplate script on cream paper, pointed nib, hairline upstrokes and swelling downstrokes, looping flourishes, crisp iron-gall ink',
+  ),
+  RestyleStyle(
+    id: 'daguerreotype',
+    label: 'Daguerreotype',
+    group: kRestyleGroupMedia,
+    block:
+        'daguerreotype on mirrored silver plate, long exposure softness, silvery tonal sheen, tarnished edges, oval mat',
+  ),
+  RestyleStyle(
+    id: 'pinhole',
+    label: 'Pinhole camera',
+    group: kRestyleGroupMedia,
+    block:
+        'pinhole camera photograph, soft edgeless focus, long exposure blur, strong corner vignette, muted film grain',
+  ),
+  RestyleStyle(
+    id: 'calligraphy-cursive',
+    label: 'Wild cursive (caoshu)',
+    group: kRestyleGroupMedia,
+    block:
+        'chinese wild cursive calligraphy on paper, continuous sweeping brush strokes, flying dry-brush streaks, ink spatter, rhythmic linked marks',
+  ),
+  RestyleStyle(
+    id: 'wire-sculpture',
+    label: 'Wire sculpture',
+    group: kRestyleGroupMedia,
+    block:
+        'bent wire sculpture, single thin metal line drawing in space, twisted joints, open contour, crisp cast shadow',
+  ),
+  RestyleStyle(
+    id: 'block-print-textile',
+    label: 'Block-printed textile',
+    group: kRestyleGroupMedia,
+    block:
+        'hand block print on cotton cloth, repeated carved stamp pattern, uneven pressure and ink density, indigo dye, visible woven fabric',
+  ),
+  RestyleStyle(
+    id: 'double-exposure',
+    label: 'Double exposure',
+    group: kRestyleGroupMedia,
+    block:
+        'double exposure photograph, two translucent overlapping images, second image filling a dark silhouette, soft film blending',
+  ),
+  RestyleStyle(
+    id: 'cloisonne',
+    label: 'Cloisonné enamel',
+    group: kRestyleGroupMedia,
+    block:
+        'cloisonne enamel, thin gold wire partitions, saturated vitreous color fields, polished glassy surface',
+  ),
+  RestyleStyle(
+    id: 'encaustic',
+    label: 'Encaustic (wax)',
+    group: kRestyleGroupMedia,
+    block:
+        'encaustic painting on wooden panel, molten pigmented wax, scratched incised lines, depth of fused translucent layers, milky waxy sheen',
+  ),
+  RestyleStyle(
+    id: 'tintype',
+    label: 'Tintype',
+    group: kRestyleGroupMedia,
+    block:
+        'tintype wet collodion on dark metal plate, shallow plate focus, chemical streaks and blotches, dull grey-brown tones',
+  ),
+  RestyleStyle(
+    id: 'fineliner',
+    label: 'Fineliner drawing',
+    group: kRestyleGroupMedia,
+    block:
+        'fineliner pen drawing on white paper, thin uniform black lines, stippled dots for tone, no washes, crisp clean edges',
+  ),
+  RestyleStyle(
+    id: 'photogram',
+    label: 'Photogram',
+    group: kRestyleGroupMedia,
+    block:
+        'photogram on silver gelatin paper, cameraless contact print, white shadow silhouettes on black, soft graded edges',
+  ),
+  RestyleStyle(
+    id: 'glass-blown',
+    label: 'Blown glass',
+    group: kRestyleGroupMedia,
+    block:
+        'blown glass, molten-formed transparent body, colored swirling veins, trapped bubbles, sharp specular reflections',
+  ),
+  RestyleStyle(
+    id: 'fresco-buon',
+    label: 'Fresco',
+    group: kRestyleGroupMedia,
+    block:
+        'buon fresco on wet lime plaster, broad brushwork, matte chalky mineral pigments, visible giornata seams, cracked and flaking plaster surface',
+  ),
+  RestyleStyle(
+    id: 'tapestry-weave',
+    label: 'Tapestry',
+    group: kRestyleGroupMedia,
+    block:
+        'woven tapestry on loom, visible weft ribs, matte wool colors, stepped jagged shape edges, coarse textile surface',
+  ),
+  RestyleStyle(
+    id: 'blackletter',
+    label: 'Blackletter (textura)',
+    group: kRestyleGroupMedia,
+    block:
+        'blackletter textura calligraphy on parchment, broken angular broad-nib strokes, dense black rhythm, red initial capital, slightly rough vellum surface',
+  ),
+  RestyleStyle(
+    id: 'graffiti-wildstyle',
+    label: 'Graffiti wildstyle',
+    group: kRestyleGroupMedia,
+    block:
+        'graffiti wildstyle on concrete wall, spray can lines, interlocking lettering with arrows, 3d block shadow, bold outline and fade fills',
+  ),
+  RestyleStyle(
+    id: 'gyotaku',
+    label: 'Gyotaku (fish print)',
+    group: kRestyleGroupMedia,
+    block:
+        'gyotaku ink rubbing on rice paper, pressed direct impression, scale-like imprinted texture, unprinted blank eye, soft black ink and fibrous paper',
+  ),
+  RestyleStyle(
+    id: 'infrared-film',
+    label: 'Infrared film',
+    group: kRestyleGroupMedia,
+    block:
+        'infrared film photograph, near-white glowing greens, blackened blues, soft halation around highlights, coarse grain',
+  ),
+  RestyleStyle(
+    id: 'marquetry',
+    label: 'Marquetry',
+    group: kRestyleGroupMedia,
+    block:
+        'wood marquetry, inlaid veneer pieces of different timbers, knife-cut seams, smooth polished lacquer-like surface',
+  ),
+  RestyleStyle(
+    id: 'casein',
+    label: 'Casein tempera',
+    group: kRestyleGroupMedia,
+    block:
+        'casein painting on board, quick direct brush strokes, soft pastel-toned opaque color, velvety matte surface',
+  ),
+  RestyleStyle(
+    id: 'kirigami',
+    label: 'Kirigami',
+    group: kRestyleGroupMedia,
+    block:
+        'kirigami, cut and folded white paper, crisp slit edges, raised geometric planes, soft cast shadows',
+  ),
+  RestyleStyle(
+    id: 'letterpress',
+    label: 'Letterpress',
+    group: kRestyleGroupMedia,
+    block:
+        'letterpress print on thick cotton paper, debossed impression, single ink color, slightly uneven ink density, soft fibrous surface',
+  ),
+  RestyleStyle(
+    id: 'beadwork-loom',
+    label: 'Loom beadwork',
+    group: kRestyleGroupMedia,
+    block:
+        'loom beadwork, shiny glass seed beads in a tight grid, stepped pixel-like edges, reflective rounded surface, visible thread rows',
+  ),
+  RestyleStyle(
+    id: 'hangul-calligraphy',
+    label: 'Korean calligraphy',
+    group: kRestyleGroupMedia,
+    block:
+        'korean hangul calligraphy on hanji paper, round circular brush strokes, black ink, soft feathered edges, fibrous mulberry paper surface',
+  ),
+  RestyleStyle(
+    id: 'lace',
+    label: 'Lace',
+    group: kRestyleGroupMedia,
+    block:
+        'bobbin lace, fine white openwork threads, delicate looped mesh, pierced negative shapes, on dark background',
+  ),
+  RestyleStyle(
+    id: 'chalkboard',
+    label: 'Chalk on blackboard',
+    group: kRestyleGroupMedia,
+    block:
+        'chalk drawing on blackboard, white and pastel chalk strokes, dusty soft edges, smudged eraser haze, matte black surface',
+  ),
+  RestyleStyle(
+    id: 'cross-stitch',
+    label: 'Cross-stitch',
+    group: kRestyleGroupMedia,
+    block:
+        'cross-stitch on aida cloth, tiny x-shaped stitches on a square grid, stepped pixel-like edges, cotton floss, visible cloth holes',
+  ),
+  RestyleStyle(
+    id: 'gouache',
+    label: 'Gouache',
+    group: kRestyleGroupMedia,
+    block:
+        'gouache painting on illustration board, flat opaque brushwork, matte even color with clean poster-like shapes, slightly chalky surface',
+  ),
+  RestyleStyle(
+    id: 'cyanotype',
+    label: 'Cyanotype',
+    group: kRestyleGroupMedia,
+    block:
+        'cyanotype print on watercolor paper, prussian blue tone, white silhouetted shapes, brushed uneven emulsion edges, soft paper grain',
+  ),
+  RestyleStyle(
+    id: 'ice-sculpture',
+    label: 'Ice sculpture',
+    group: kRestyleGroupMedia,
+    block:
+        'carved ice sculpture, chainsaw and chisel cuts, clear refracting ice, trapped bubbles, cool blue wet surface',
+  ),
+  RestyleStyle(
+    id: 'cardboard',
+    label: 'Cardboard',
+    group: kRestyleGroupMedia,
+    block:
+        'corrugated cardboard craft, cut ragged edges exposing flutes, brown kraft surface, layered sheets, packing tape joints',
+  ),
+  RestyleStyle(
+    id: 'etching',
+    label: 'Etching',
+    group: kRestyleGroupMedia,
+    block:
+        'etching print on cotton paper, fine parallel bitten lines, tone from line density, plate mark border, warm black ink',
+  ),
+  RestyleStyle(
+    id: 'marker',
+    label: 'Alcohol markers (Copic)',
+    group: kRestyleGroupMedia,
+    block:
+        'alcohol marker drawing on smooth paper, flat layered tones, visible overlapping stroke bands, streaky saturated color, white gel pen highlights',
+  ),
+  RestyleStyle(
+    id: 'linocut',
+    label: 'Linocut',
+    group: kRestyleGroupMedia,
+    block:
+        'linocut print on paper, thick white gouged grooves, solid black ink areas, chattered carving marks, slightly uneven pressed ink',
+  ),
+  RestyleStyle(
+    id: 'pressed-flowers',
+    label: 'Pressed flowers',
+    group: kRestyleGroupMedia,
+    block:
+        'pressed flower art on paper, dried translucent petals, flattened glued shapes, faded natural colors, herbarium sheet',
+  ),
+  RestyleStyle(
+    id: 'lithograph',
+    label: 'Lithograph',
+    group: kRestyleGroupMedia,
+    block:
+        'lithograph print on paper, greasy crayon strokes, grain of limestone, soft tonal areas, slightly mottled ink surface',
+  ),
+  RestyleStyle(
+    id: 'lomography',
+    label: 'Lomo / cross process',
+    group: kRestyleGroupMedia,
+    block:
+        'lomography cross-processed film photograph, heavy vignette, shifted saturated color, blown highlights, light leaks',
+  ),
+  RestyleStyle(
+    id: 'low-poly',
+    label: 'Low poly',
+    group: kRestyleGroupMedia,
+    block:
+        'low poly 3d render, flat triangular facets, hard faceted shading, visible polygon edges',
+  ),
+  RestyleStyle(
+    id: 'sand-painting',
+    label: 'Sand painting',
+    group: kRestyleGroupMedia,
+    block:
+        'colored sand painting, poured granular lines, visible mineral grains, flat geometric color fields, matte dry surface',
+  ),
+  RestyleStyle(
+    id: 'finger-paint',
+    label: 'Finger painting',
+    group: kRestyleGroupMedia,
+    block:
+        'finger painting on paper, visible fingerprints and smeared daubs, no brush marks, saturated childlike poster paint, thick uneven smudges',
+  ),
+  RestyleStyle(
+    id: 'soapstone',
+    label: 'Soapstone',
+    group: kRestyleGroupMedia,
+    block:
+        'carved soapstone sculpture, rounded smooth simplified forms, faint file marks, grey-green waxy stone surface',
+  ),
+  RestyleStyle(
+    id: 'miniature-gouache',
+    label: 'Miniature on ivory',
+    group: kRestyleGroupMedia,
+    block:
+        'portrait miniature in watercolor on ivory, tiny stippled brush dots, smooth delicate color, glossy ivory support, oval format',
+  ),
+  RestyleStyle(
+    id: 'blue-white-porcelain',
+    label: 'Blue-and-white porcelain',
+    group: kRestyleGroupMedia,
+    block:
+        'blue and white porcelain, hand-painted cobalt underglaze, white body, soft pooled brushwork, fine crackle glaze',
+  ),
+  RestyleStyle(
+    id: 'monotype',
+    label: 'Monotype',
+    group: kRestyleGroupMedia,
+    block:
+        'monotype print on paper, single pressing from inked plate, wiped smeared areas, faint ghost image, soft mottled ink texture',
+  ),
+  RestyleStyle(
+    id: 'mosaic-tesserae',
+    label: 'Mosaic',
+    group: kRestyleGroupMedia,
+    block:
+        'mosaic of stone and glass tesserae, small hand-cut cubes, dark grout lines, gold tesserae glints, uneven reflective surface',
+  ),
+  RestyleStyle(
+    id: 'marble',
+    label: 'Marble sculpture',
+    group: kRestyleGroupMedia,
+    block:
+        'carved white marble sculpture, faint chisel marks in rough areas, smooth polished transitions, soft stone translucency',
+  ),
+  RestyleStyle(
+    id: 'neon-sign',
+    label: 'Neon sign',
+    group: kRestyleGroupMedia,
+    block:
+        'neon sign, bent glowing glass tubes, single continuous line, colored halo reflecting on wet dark wall',
+  ),
+  RestyleStyle(
+    id: 'halftone-newsprint',
+    label: 'Newsprint halftone',
+    group: kRestyleGroupMedia,
+    block:
+        'halftone newspaper print on yellowed newsprint, coarse CMYK dots, slight misregistration, ink show-through, cheap fibrous paper',
+  ),
+  RestyleStyle(
+    id: 'oil-alla-prima',
+    label: 'Oil — alla prima',
+    group: kRestyleGroupMedia,
+    block:
+        'alla prima oil painting on canvas, broad wet-on-wet strokes, colors blending on the surface, unfinished loose edges, bare canvas showing through',
+  ),
+  RestyleStyle(
+    id: 'oil-impasto',
+    label: 'Oil — impasto',
+    group: kRestyleGroupMedia,
+    block:
+        'impasto oil painting on canvas, thick ridges of paint, palette knife marks, heavy raised strokes, glossy wet oil sheen',
+  ),
+  RestyleStyle(
+    id: 'oil-glazing',
+    label: 'Oil — glazes (old masters)',
+    group: kRestyleGroupMedia,
+    block:
+        'oil glazing on dark imprimatura panel, smooth invisible brushwork, translucent layered glazes, sfumato soft edges, fine craquelure varnish surface',
+  ),
+  RestyleStyle(
+    id: 'oil-pastel',
+    label: 'Oil pastel',
+    group: kRestyleGroupMedia,
+    block:
+        'oil pastel drawing on paper, thick greasy strokes, sgraffito scratched lines, saturated smeared color, waxy glossy surface',
+  ),
+  RestyleStyle(
+    id: 'origami',
+    label: 'Origami',
+    group: kRestyleGroupMedia,
+    block:
+        'origami folded paper, crisp creases, sharp geometric facets, single sheet of matte washi',
+  ),
+  RestyleStyle(
+    id: 'quilt',
+    label: 'Patchwork quilt',
+    group: kRestyleGroupMedia,
+    block:
+        'patchwork quilt, stitched pieces of printed fabric, visible quilting lines, seams between cloth patches, soft padded surface',
+  ),
+  RestyleStyle(
+    id: 'gingerbread',
+    label: 'Gingerbread',
+    group: kRestyleGroupMedia,
+    block:
+        'baked gingerbread, brown spiced cookie surface, piped white royal icing lines, sugar decoration, crumbly edges',
+  ),
+  RestyleStyle(
+    id: 'sand-sculpture',
+    label: 'Sand relief',
+    group: kRestyleGroupMedia,
+    block:
+        'sand sculpture relief, packed ochre grains, sharp carved edges, crumbling granular surface',
+  ),
+  RestyleStyle(
+    id: 'claymation',
+    label: 'Claymation',
+    group: kRestyleGroupMedia,
+    block:
+        'plasticine claymation, stop-motion puppet look, thumbprints in clay, matte saturated color, slightly lumpy hand-shaped surface',
+  ),
+  RestyleStyle(
+    id: 'knitted',
+    label: 'Knitted',
+    group: kRestyleGroupMedia,
+    block:
+        'hand knitted wool, rows of stitch loops, cable knit pattern, chunky yarn, soft fuzzy textile surface',
+  ),
+  RestyleStyle(
+    id: 'felt',
+    label: 'Felt',
+    group: kRestyleGroupMedia,
+    block:
+        'needle felted wool, soft fuzzy fibers, rounded puffy shapes, matte heathered wool color, tiny needle dimples',
+  ),
+  RestyleStyle(
+    id: 'polaroid',
+    label: 'Polaroid',
+    group: kRestyleGroupMedia,
+    block:
+        'instant film photograph, white print border, faded washed-out color, soft on-camera flash, slight emulsion blur',
+  ),
+  RestyleStyle(
+    id: 'porcelain-figurine',
+    label: 'Porcelain figurine',
+    group: kRestyleGroupMedia,
+    block:
+        'glazed porcelain figurine, hand-painted pastel enamel colors, gilded trim, smooth glassy glaze highlights',
+  ),
+  RestyleStyle(
+    id: 'ballpoint',
+    label: 'Ballpoint pen',
+    group: kRestyleGroupMedia,
+    block:
+        'ballpoint pen drawing on paper, blue ink, dense cross-hatching, built-up tone from fine strokes, glossy ink sheen in darks',
+  ),
+  RestyleStyle(
+    id: 'quilling',
+    label: 'Quilling',
+    group: kRestyleGroupMedia,
+    block:
+        'paper quilling, rolled coils of thin paper strips, standing on edge, spiral filled shapes, crisp shadowed relief',
+  ),
+  RestyleStyle(
+    id: 'ceramic-raku',
+    label: 'Raku ceramics',
+    group: kRestyleGroupMedia,
+    block:
+        'raku ceramic, crackled white glaze, smoke-blackened carbon lines, iridescent metallic copper flashes, rough fired surface',
+  ),
+  RestyleStyle(
+    id: 'nib-ink',
+    label: 'Dip pen and ink',
+    group: kRestyleGroupMedia,
+    block:
+        'dip nib pen and india ink on paper, swelling variable line width, dense hatching, ink splatters, hard wet black edges',
+  ),
+  RestyleStyle(
+    id: 'xray',
+    label: 'X-ray',
+    group: kRestyleGroupMedia,
+    block:
+        'x-ray radiograph on film, blue-black negative, translucent layered densities, glowing internal structure, soft edges',
+  ),
+  RestyleStyle(
+    id: 'rust-patina',
+    label: 'Rust and patina',
+    group: kRestyleGroupMedia,
+    block:
+        'rusted metal, flaking orange rust, blue-green verdigris patina, pitted corroded surface',
+  ),
+  RestyleStyle(
+    id: 'wood-carving',
+    label: 'Wood carving',
+    group: kRestyleGroupMedia,
+    block:
+        'hand wood carving, visible gouge marks, faceted cuts, wood grain rings, warm oiled timber surface',
+  ),
+  RestyleStyle(
+    id: 'engraving-banknote',
+    label: 'Banknote engraving',
+    group: kRestyleGroupMedia,
+    block:
+        'banknote intaglio engraving on security paper, guilloche rosette lines, fine cross-hatching, single-color ink, raised crisp linework',
+  ),
+  RestyleStyle(
+    id: 'sticker-collage',
+    label: 'Sticker collage',
+    group: kRestyleGroupMedia,
+    block:
+        'sticker collage, glossy die-cut stickers, thick white border around each shape, overlapping layers, slight peeling edges',
+  ),
+  RestyleStyle(
+    id: 'scratchboard',
+    label: 'Scratchboard',
+    group: kRestyleGroupMedia,
+    block:
+        'scratchboard engraving on black clay board, fine white scratched lines, dense directional hatching, stark black ground, engraved sharp surface',
+  ),
+  RestyleStyle(
+    id: 'palette-knife',
+    label: 'Palette knife',
+    group: kRestyleGroupMedia,
+    block:
+        'palette knife painting on canvas, flat scraped slabs of oil paint, no brush marks, broken planes with sharp ridged edges, thick buttery surface',
+  ),
+  RestyleStyle(
+    id: 'spray-stencil',
+    label: 'Spray stencil',
+    group: kRestyleGroupMedia,
+    block:
+        'spray paint through stencil on concrete wall, hard cut edges, fine overspray halo, paint drips, rough surface showing through',
+  ),
+  RestyleStyle(
+    id: 'brush-ink',
+    label: 'Brush and ink',
+    group: kRestyleGroupMedia,
+    block:
+        'brush and black ink on paper, expressive tapered strokes, dry-brush streaks, solid spotted blacks, comic inking edges',
+  ),
+  RestyleStyle(
+    id: 'silverpoint',
+    label: 'Silverpoint',
+    group: kRestyleGroupMedia,
+    block:
+        'silverpoint drawing on warm prepared ground, fine pale silver-grey line, delicate parallel hatching, no erasure or corrections, tarnished subtle surface',
+  ),
+  RestyleStyle(
+    id: 'drypoint',
+    label: 'Drypoint',
+    group: kRestyleGroupMedia,
+    block:
+        'drypoint print on paper, needle-scratched lines, velvety soft burr, rich fuzzy blacks, plate tone haze',
+  ),
+  RestyleStyle(
+    id: 'soft-pastel',
+    label: 'Soft pastel',
+    group: kRestyleGroupMedia,
+    block:
+        'soft pastel drawing on toned sanded paper, powdery strokes, finger-blended transitions, velvety chalky color, loose pigment dust',
+  ),
+  RestyleStyle(
+    id: 'tattoo-flash',
+    label: 'Tattoo flash (old school)',
+    group: kRestyleGroupMedia,
+    block:
+        'old school tattoo flash on yellowed paper, thick black outline, limited red green yellow palette, whip shading dots, aged sheet',
+  ),
+  RestyleStyle(
+    id: 'repousse-metal',
+    label: 'Repoussé metal',
+    group: kRestyleGroupMedia,
+    block:
+        'repousse metalwork, forms hammered up from thin sheet, small chasing punch marks, burnished gold and copper sheen',
+  ),
+  RestyleStyle(
+    id: 'terracotta',
+    label: 'Terracotta',
+    group: kRestyleGroupMedia,
+    block:
+        'fired terracotta sculpture, hand-modelled clay marks, brick-red matte body, fine surface cracks',
+  ),
+  RestyleStyle(
+    id: 'thermal',
+    label: 'Thermal camera',
+    group: kRestyleGroupMedia,
+    block:
+        'thermal camera image, false color rainbow heat scale, blurred low-resolution blobs, glowing hot areas on cold blue-purple',
+  ),
+  RestyleStyle(
+    id: 'graphite',
+    label: 'Pencil',
+    group: kRestyleGroupMedia,
+    block:
+        'graphite pencil drawing on white paper, tonal hatching, smudged soft shadows, silver-grey sheen, fine paper grain',
+  ),
+  RestyleStyle(
+    id: 'graphite-hard',
+    label: 'Hard pencil — technical',
+    group: kRestyleGroupMedia,
+    block:
+        'hard pencil technical drawing on white paper, thin even line, visible construction lines, no shading, clean precise edges',
+  ),
+  RestyleStyle(
+    id: 'charcoal',
+    label: 'Charcoal',
+    group: kRestyleGroupMedia,
+    block:
+        'charcoal drawing on textured paper, velvety black strokes, smudged tonal masses, kneaded eraser highlights, loose charcoal dust',
+  ),
+  RestyleStyle(
+    id: 'egg-tempera',
+    label: 'Egg tempera',
+    group: kRestyleGroupMedia,
+    block:
+        'egg tempera on gessoed wooden panel, fine hatched strokes from a small brush, thin opaque layers, matte dry luminous surface',
+  ),
+  RestyleStyle(
+    id: 'vector-flat',
+    label: 'Vector — flat design',
+    group: kRestyleGroupMedia,
+    block:
+        'flat vector illustration, clean geometric shapes, solid color fills, no gradients, no outlines',
+  ),
+  RestyleStyle(
+    id: 'wax-figure',
+    label: 'Wax figure',
+    group: kRestyleGroupMedia,
+    block:
+        'wax museum figure, translucent waxy skin surface, soft subsurface glow, inserted glass eyes, hand-painted tint',
+  ),
+  RestyleStyle(
+    id: 'crayon',
+    label: 'Wax crayons',
+    group: kRestyleGroupMedia,
+    block:
+        'wax crayon drawing on paper, rough grainy strokes, uneven childlike scribbled fill, paper showing through, waxy sheen',
+  ),
+  RestyleStyle(
+    id: 'paper-sculpture-layered',
+    label: 'Layered paper (light box)',
+    group: kRestyleGroupMedia,
+    block:
+        'layered cut paper light box, stacked silhouette sheets in depth, glowing backlight between layers, soft shadow gradients',
+  ),
+  RestyleStyle(
+    id: 'pyrography',
+    label: 'Pyrography',
+    group: kRestyleGroupMedia,
+    block:
+        'pyrography on wood, burnt brown lines, hot-tip shaded gradients, scorched darks, visible wood grain',
+  ),
+  RestyleStyle(
+    id: 'embroidery',
+    label: 'Embroidery',
+    group: kRestyleGroupMedia,
+    block:
+        'hand embroidery on linen, dense satin stitches, visible thread sheen, directional stitching following forms, woven cloth showing',
+  ),
+  RestyleStyle(
+    id: 'pop-up-book',
+    label: 'Pop-up book',
+    group: kRestyleGroupMedia,
+    block:
+        'pop-up book, cut paper flats standing in layered depth, visible fold tabs and creases, printed illustrated card surface',
+  ),
 ];
+
+/// Styles taken out because they drew nudity or describe bodies more than
+/// clothes: `davinci-chalk` rendered a topless portrait from a clothed selfie
+/// of a young person on FLUX (2026-11-13), which reads no negative prompt, so
+/// "fully clothed" in the medium sentence did not hold. The rest went with it
+/// on their wording (anatomy, flesh, figure study, minimal clothing) or their
+/// painter's best-known work being nudes. Never add them back without a
+/// nudity check on the output.
+const kRetiredRestyleStyleIds = <String>{
+  'davinci-chalk',
+  'schiele',
+  'greek',
+  'greek-vase-red',
+  'cycladic',
+  'himba',
+  'pin-up-50s',
+  'titian',
+  'rubens',
+  'renoir',
+  'zorn',
+  'david-neoclassical',
+  'frazetta',
+  'sorayama',
+  'bacon',
+  'botticelli',
+  'manet',
+  'ingres',
+};
 
 RestyleStyle? restyleStyleById(String? id) {
   if (id == null) return null;
@@ -717,12 +2233,37 @@ RestyleStyle? restyleStyleById(String? id) {
   return null;
 }
 
-/// Search box filter: label or section name, case-insensitive.
-bool restyleStyleMatchesQuery(RestyleStyle style, String query) {
-  final q = query.trim().toLowerCase();
+/// Search box filter: label, section name or id, ignoring case and Czech
+/// diacritics. [shown] is the name the client displays (a translation of
+/// [RestyleStyle.label]); it is searched too, so „akvarel“ finds the Czech
+/// name with or without the accent and „watercolor“ the English one.
+bool restyleStyleMatchesQuery(
+  RestyleStyle style,
+  String query, {
+  String? shown,
+}) {
+  final q = _fold(query.trim());
   if (q.isEmpty) return true;
-  return style.label.toLowerCase().contains(q) ||
-      style.group.toLowerCase().contains(q);
+  return _fold(style.label).contains(q) ||
+      (shown != null && _fold(shown).contains(q)) ||
+      _fold(style.group).contains(q) ||
+      style.id.contains(q.replaceAll(' ', '-'));
+}
+
+const _accented = 'áäàâãåčćçďéěëèêíïìîľĺňñóöòôõřŕšśťúůüùûýÿžź';
+const _plain = 'aaaaaacccdeeeeeiiiillnnooooorrsstuuuuuyyzz';
+
+/// Lower case without Czech (and common Latin) diacritics, for search and
+/// sorting by name.
+String foldDiacritics(String s) => _fold(s);
+
+String _fold(String s) {
+  final buf = StringBuffer();
+  for (final unit in s.toLowerCase().split('')) {
+    final i = _accented.indexOf(unit);
+    buf.write(i < 0 ? unit : _plain[i]);
+  }
+  return buf.toString();
 }
 
 /// Styles of one section, in catalog order.
@@ -755,9 +2296,9 @@ const _illustrationNegative =
 
 /// The medium sentence alone; prompts/restyle_prompt.dart adds a look to it.
 String restyleMediumHead(RestyleMedium medium) => switch (medium) {
-      RestyleMedium.photo => _photoMedium,
-      RestyleMedium.illustration => _illustrationMedium,
-    };
+  RestyleMedium.photo => _photoMedium,
+  RestyleMedium.illustration => _illustrationMedium,
+};
 
 /// Positive prompt for the backend: medium first, style block last.
 String restylePrompt(RestyleStyle style, RestyleMedium medium) =>
@@ -765,6 +2306,6 @@ String restylePrompt(RestyleStyle style, RestyleMedium medium) =>
 
 /// Negative prompt for the backend, per medium.
 String restyleNegative(RestyleMedium medium) => switch (medium) {
-      RestyleMedium.photo => _photoNegative,
-      RestyleMedium.illustration => _illustrationNegative,
-    };
+  RestyleMedium.photo => _photoNegative,
+  RestyleMedium.illustration => _illustrationNegative,
+};

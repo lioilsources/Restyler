@@ -42,6 +42,11 @@ String maskErrorText(
 
 String busyText([AppLocalizations? l]) => (l ?? deviceL10n).errBusy;
 String offlineText([AppLocalizations? l]) => (l ?? deviceL10n).errOffline;
+String serverBusyText([AppLocalizations? l]) => (l ?? deviceL10n).errServerBusy;
+String retiredStyleText([AppLocalizations? l]) =>
+    (l ?? deviceL10n).errRetiredStyle;
+String nudeDiscardedText([AppLocalizations? l]) =>
+    (l ?? deviceL10n).errNudeDiscarded;
 
 /// Text for anything the render backend or the network threw.
 String backendErrorText(Object e, [AppLocalizations? l]) {

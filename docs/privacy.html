@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ochrana soukromí — Restyler</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a383c;
+      color: #eef4f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 60px 24px;
+      line-height: 1.7;
+    }
+    h1 { font-size: 2rem; color: #ffc83d; margin-bottom: 8px; }
+    .updated { color: #8fb3b0; font-size: 0.9rem; margin-bottom: 40px; }
+    h2 { font-size: 1.1rem; color: #ffc83d; margin: 32px 0 10px; }
+    p, li { color: #d3e6e4; margin-bottom: 12px; }
+    ul { padding-left: 20px; }
+    a { color: #bfd8d6; }
+    hr { border: 0; border-top: 1px solid #1c5459; margin: 56px 0; }
+    .contact-box { background: #0e4a4f; border: 1px solid #1c5459; border-radius: 8px; padding: 20px 24px; margin: 16px 0; }
+    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #1c5459; }
+    footer a { color: #8fb3b0; text-decoration: none; margin-right: 16px; }
+    footer a:hover { color: #ffc83d; }
+  </style>
+</head>
+<body>
+  <h1>Ochrana soukromí</h1>
+  <p class="updated">Aktualizováno 19. prosince 2026 · <a href="#en">English below</a></p>
+
+  <h2>O čem to je</h2>
+  <p>
+    Tyto zásady platí pro appku <em>Restyler</em> (<code>com.ol1n.restyler</code>)
+    pro iOS a Android. Provozovatelem je Oldřich Vořechovský (ol1n). Restyler nemá
+    účty, reklamy, analytiku třetích stran ani platby. Aby šlo zjistit, kde
+    appka drhne a jak dlouho se čeká na render, posílá anonymní statistiky
+    používání, popsané níže. Dají se kdykoli vypnout.
+  </p>
+
+  <h2>Co zůstává v telefonu</h2>
+  <p>
+    Rozpoznání tváře, vlasů, očí a vousů, masky, odhad barvy vlasů, prompty
+    a skládání pásu fotobuňky běží přímo v telefonu. Projekty, selfie a hotové
+    rámečky jsou uložené jen v úložišti appky. Smazáním projektu nebo appky
+    zmizí z telefonu.
+  </p>
+
+  <h2>Co se posílá na server</h2>
+  <p>Když spustíš render, appka pošle na náš render server:</p>
+  <ul>
+    <li>jednu fotku, zmenšenou nejvýš na 1536 px a bez metadat (EXIF, poloha),</li>
+    <li>masky oblastí, které se mají změnit (vlasy, vousy, brýle),</li>
+    <li>popis kroků: zvolené styly a texty promptů.</li>
+  </ul>
+  <p>
+    U funkce Oživit se posílá jeden hotový rámeček a zvolený pohyb. Appka
+    neposílá jméno, e-mail, telefonní číslo, polohu ani identifikátor zařízení.
+    Každá kopie appky se serveru hlásí stejným tokenem, takže server
+    jednotlivé uživatele nerozlišuje.
+  </p>
+
+  <h2>Anonymní statistiky používání</h2>
+  <p>
+    <strong>Co se posílá.</strong> Krátké záznamy o tom, co se v appce děje:
+    appka se otevřela nebo šla do pozadí, která obrazovka byla vidět a jak
+    dlouho, jestli analýza selfie prošla a jak dlouho trvala (nebo proč ne,
+    třeba „tvář nenalezena“), který vzhled a které styly z nabídky appky jsi
+    vybral, jak render dopadl a jak dlouho se na něj čekalo, a jestli jsi pás
+    uložil nebo sdílel. Ke každému záznamu patří verze appky, platforma (iOS
+    nebo Android), jazyk appky a dvě hrubá pásma: kolikrát zhruba byla appka
+    na tomto zařízení spuštěná (1, 2, 3–5, 6–10, 11+) a před kolika dny
+    zhruba začalo měření (0, 1, 2–6, 7–29, 30+). Úplný seznam je zveřejněný
+    ve zdrojovém repozitáři appky
+    (<a href="https://github.com/lioilsources/Restyler/blob/main/docs/telemetry.md"><code>docs/telemetry.md</code></a>). Záznam o otevření také říká, zda je na zařízení první v daném dni, týdnu nebo měsíci, a jednou denně i kalendářní týden, kdy na zařízení měření začalo, a kolik dní od té doby uplynulo. Záznamy dále říkají, že se výsledek uložil nebo sdílel, že appka požádala obchod o dialog hodnocení a že někdo klepl na „Ohodnotit appku“.
+  </p>
+  <p>
+    <strong>Co se neposílá.</strong> Statistiky neobsahují žádnou fotku,
+    masku, prompt ani hotový obrázek, žádný text, jméno, e-mail, účet,
+    identifikátor zařízení ani reklamní identifikátor a ani přesný model
+    telefonu. Každé spuštění appky dostane náhodné číslo, které existuje jen
+    po dobu běhu, takže dvě spuštění nejde propojit mezi sebou ani s tebou.
+    Statistiky jdou jinou cestou než render: render server je nedostává
+    a statistiky nesou jen vlastní klíč appky, ne token render serveru.
+  </p>
+  <p>
+    <strong>Proč.</strong> Abychom viděli, kolik nových uživatelů dojde od
+    selfie k hotové fotobuňce, ve kterém kroku odcházejí, jak dlouho se čeká
+    na render a kdy to lidé vzdají, a mohli to opravit.
+  </p>
+  <p>
+    <strong>Kdo je dostává a kde.</strong> Statistiky přijímá a ukládá
+    vývojář na vlastním serveru v EU (Česko). Nikdo další je nedostane:
+    žádná analytická firma ani jiná třetí strana. Odeslání, jako každé
+    připojení k internetu, prozradí serveru tvou IP adresu. Ta se neukládá,
+    použije se jen k určení země. Země je jediný údaj o poloze, který se
+    uchovává.
+  </p>
+  <p>
+    <strong>Jak dlouho.</strong> Statistiky se uchovávají 12 měsíců, pak se
+    mažou.
+  </p>
+  <p>
+    <strong>Bez připojení.</strong> Bez připojení čeká v telefonu nejvýš 500
+    posledních záznamů a odešlou se později. Starší se zahazují.
+  </p>
+  <p>
+    <strong>Jak je vypnout.</strong> Na úvodní obrazovce otevři menu ⋮
+    a zruš zaškrtnutí <em>Anonymní statistiky</em>. Platí to hned: záznamy
+    čekající v telefonu se smažou a nic dalšího se neodešle, dokud je znovu
+    nezapneš.
+  </p>
+
+  <h2>Co se na serveru děje a jak dlouho to tam je</h2>
+  <p>
+    Render běží na vlastním GPU serveru provozovatele, ne v cizím cloudu
+    s umělou inteligencí. Spojení vede přes Cloudflare, který chrání přístup
+    k serveru. Hotové obrázky a klipy si appka stáhne do telefonu.
+  </p>
+  <p>
+    Nahraná fotka, masky a hotové výstupy zůstávají uložené na API serveru i na
+    GPU serveru, který render počítá. Ani jeden je zatím automaticky nemaže. Pokud chceš svá data smazat, napiš nám na adresu
+    níže a pošli přibližný čas renderu. Data nepoužíváme k trénování modelů,
+    neprodáváme je a nepředáváme dalším stranám. Provozní log serveru obsahuje
+    čas, číslo úlohy, počet kroků a případné chyby, ne fotky.
+  </p>
+
+  <h2>Oprávnění</h2>
+  <ul>
+    <li><strong>Fotoaparát</strong>: k pořízení selfie.</li>
+    <li><strong>Fotky</strong>: k výběru fotky a k uložení hotového pásu, jen když o to požádáš.</li>
+  </ul>
+
+  <h2>Děti</h2>
+  <p>
+    Restyler není určený dětem do 13 let. Neposílej prosím fotky jiných lidí bez
+    jejich souhlasu.
+  </p>
+
+  <h2>Změny</h2>
+  <p>Když se zásady změní, aktualizujeme tuto stránku i datum nahoře.</p>
+
+  <h2>Kontakt</h2>
+  <div class="contact-box">
+    <p>Oldřich Vořechovský (ol1n)<br>
+    <a href="mailto:business@olin.now">business@olin.now</a></p>
+  </div>
+
+  <hr>
+
+  <h1 id="en">Privacy Policy</h1>
+  <p class="updated">Last updated: December 19, 2026</p>
+
+  <h2>Overview</h2>
+  <p>
+    This policy covers <em>Restyler</em> (<code>com.ol1n.restyler</code>) for iOS
+    and Android, operated by Oldřich Vořechovský (ol1n). Restyler has no
+    accounts, no ads, no third-party analytics and no payments. To learn where
+    the app gets in the way and how long a render takes, it sends anonymous
+    usage statistics, described below, which you can turn off at any time.
+  </p>
+
+  <h2>What stays on your phone</h2>
+  <p>
+    Face, hair, eye and beard parsing, the masks, the hair colour estimate,
+    the prompts and the photo strip all run on the phone. Projects, selfies and
+    finished frames are stored only in the app's storage; deleting a project or
+    the app removes them from the phone.
+  </p>
+
+  <h2>What is sent to the server</h2>
+  <p>When you start a render, the app sends our render server:</p>
+  <ul>
+    <li>one photo, downscaled to at most 1536 px, with no metadata (EXIF, location);</li>
+    <li>masks of the areas to change (hair, beard, glasses);</li>
+    <li>the steps: the chosen styles and prompt texts.</li>
+  </ul>
+  <p>
+    “Animate” sends one finished frame and the chosen motion. The app sends no
+    name, email, phone number, location or device identifier. Every copy of the
+    app uses the same token, so the server does not tell users apart.
+  </p>
+
+  <h2>Anonymous usage statistics</h2>
+  <p>
+    <strong>What is sent.</strong> Short records of what happens in the app:
+    the app was opened or went to the background, which screen was shown and
+    for how long, whether the selfie analysis passed and how long it took (or
+    why not, for example “no face found”), which look and which styles from
+    the app's own catalog you picked, how a render ended and how long it took,
+    and whether you saved or shared the strip. Each record also carries the
+    app version, the platform (iOS or Android), the app language and two
+    coarse bands: roughly how many times the app has been opened on this
+    device (1, 2, 3–5, 6–10, 11+) and roughly how many days ago measuring
+    began (0, 1, 2–6, 7–29, 30+). The full list is published in the app's
+    source repository
+    (<a href="https://github.com/lioilsources/Restyler/blob/main/docs/telemetry.md"><code>docs/telemetry.md</code></a>). The record that the app was opened also says whether it is the first one on this device that day, week or month and, once a day, the calendar week in which measuring began on the device and how many days ago that was. Records also say that a result was saved or shared, that the app asked the store for its rating dialog, and that “Rate the app” was tapped.
+  </p>
+  <p>
+    <strong>What is not sent.</strong> The statistics contain no photo, mask,
+    prompt or finished image, no text, name, email, account, device or
+    advertising identifier and no exact phone model. Each launch gets a random
+    number that exists only while the app runs, so two launches cannot be
+    linked to each other or to you. The statistics travel separately from
+    rendering: the render server does not receive them, and they carry only
+    the app's own statistics key, not the render server's token.
+  </p>
+  <p>
+    <strong>Why.</strong> To see how many new users get from a selfie to a
+    finished photo booth, at which step they leave, how long the wait for a
+    render is and when people give up, so we can fix it.
+  </p>
+  <p>
+    <strong>Who receives them, and where.</strong> The statistics are received
+    and stored by the developer, on the developer's own server in the EU
+    (Czech Republic). Nobody else receives them: no analytics company or other
+    third party is involved. Sending them, like any internet connection,
+    reveals your IP address to that server; the IP address is not stored, it
+    is used only to derive your country. Your country is the only location
+    information kept.
+  </p>
+  <p>
+    <strong>How long.</strong> Statistics are kept for 12 months and then
+    deleted.
+  </p>
+  <p>
+    <strong>Offline.</strong> Without a connection, up to 500 recent records
+    wait on your phone and are sent later; older ones are discarded.
+  </p>
+  <p>
+    <strong>How to turn them off.</strong> On the home screen open the ⋮ menu
+    and untick <em>Anonymous statistics</em>. This takes effect immediately:
+    records waiting on your phone are deleted and nothing more is sent, until
+    you turn it back on.
+  </p>
+
+  <h2>What happens on the server, and for how long</h2>
+  <p>
+    Rendering runs on the operator's own GPU server, not in a third-party AI
+    cloud. The connection goes through Cloudflare, which guards access to the
+    server. The app downloads the finished images and clips to the phone.
+  </p>
+  <p>
+    The uploaded photo, the masks and the results stay stored on the API server
+    and on the GPU server that renders them; neither deletes them
+    automatically yet. To have yours deleted, write to
+    the address below with the approximate time of the render. We do not use
+    the data to train models, sell it or share it with anyone. The server's
+    log holds the time, the job number, the number of steps and any errors,
+    not photos.
+  </p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Camera</strong>: to take the selfie.</li>
+    <li><strong>Photos</strong>: to pick a photo and to save the finished strip, only when you ask.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>
+    Restyler is not meant for children under 13. Please do not send photos of
+    other people without their consent.
+  </p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, we update this page and the date above.</p>
+
+  <h2>Contact</h2>
+  <div class="contact-box">
+    <p>Oldřich Vořechovský (ol1n)<br>
+    <a href="mailto:business@olin.now">business@olin.now</a></p>
+  </div>
+
+  <footer>
+    <a href="index.html">Restyler</a>
+    <a href="support.html">Podpora / Support</a>
+    <a href="https://olin.now/restyler">olin.now</a>
+  </footer>
+</body>
+</html>

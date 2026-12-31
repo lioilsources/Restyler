@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import 'l10n/l10n.dart';
 import 'providers/booth_provider.dart';
 import 'screens/home_screen.dart';
+import 'telemetry/telemetry_dictionary.dart';
 import 'theme.dart';
 
 class RestylerApp extends ConsumerStatefulWidget {
@@ -43,15 +44,11 @@ class _RestylerAppState extends ConsumerState<RestylerApp>
   @override
   Widget build(BuildContext context) => MaterialApp(
     onGenerateTitle: (c) => c.l10n.appTitle,
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     localeListResolutionCallback: resolveLocale,
     theme: boothTheme(),
+    navigatorObservers: [TelemetryNavigatorObserver(kScreenRoutes)],
     home: const HomeScreen(),
   );
 }

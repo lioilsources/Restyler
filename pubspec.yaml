@@ -25,6 +25,15 @@ dependencies:
   share_plus: ^13.3.1
   uuid: ^4.6.0
   video_player: ^2.14.1
+  ol1n_telemetry:
+    git:
+      url: https://github.com/lioilsources/Ol1nTelemetry.git
+      ref: v0.3.1
+  # Shared review prompt rules (one limit for every ol1n app).
+  ol1n_liveops:
+    git:
+      url: https://github.com/lioilsources/ol1n_liveops.git
+      ref: v0.1.0
 
 dev_dependencies:
   flutter_test:
@@ -32,11 +41,11 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
-  generate: true
   config:
     # SwiftPM resolve of flutter_onnxruntime failed (tools/ondevice/README.md).
     enable-swift-package-manager: false
   uses-material-design: true
+  generate: true
   assets:
     - assets/fonts/strip_font.zip
     - assets/models/

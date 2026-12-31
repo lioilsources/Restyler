@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:tsumiki_shared/tsumiki_shared.dart';
 import 'package:uuid/uuid.dart';
 
@@ -9,9 +10,13 @@ import '../l10n/l10n.dart';
 import '../models/booth_project.dart';
 import '../services/analysis.dart';
 import '../services/errors.dart';
+import '../services/fill_in.dart';
 import '../services/photo.dart';
 import '../services/plan_builder.dart';
+import '../services/review_moments.dart';
 import '../services/worker.dart';
+import '../telemetry/restyle_runs.dart';
+import '../telemetry/telemetry_dictionary.dart';
 import 'core_providers.dart';
 
 const _unset = Object();
@@ -163,6 +168,7 @@ class DraftNotifier extends Notifier<BoothDraft> {
       return true;
     } catch (e) {
       state = BoothDraft(error: analysisErrorText(e));
+      Telemetry.errorShown(analysisErrorKind(e));
     }
     return false;
   }
@@ -183,6 +189,7 @@ class DraftNotifier extends Notifier<BoothDraft> {
         beardEdit: null,
         error: maskErrorText(e, MaskStep.beard),
       );
+      Telemetry.errorShown(analysisErrorKind(e));
     }
   }
 
@@ -217,6 +224,7 @@ class DraftNotifier extends Notifier<BoothDraft> {
         glassesEdit: null,
         error: maskErrorText(e, MaskStep.glasses),
       );
+      Telemetry.errorShown(analysisErrorKind(e));
     }
   }
 
@@ -247,6 +255,7 @@ class DraftNotifier extends Notifier<BoothDraft> {
         hairEdit: null,
         error: maskErrorText(e),
       );
+      Telemetry.errorShown(analysisErrorKind(e));
     }
   }
 
@@ -287,6 +296,8 @@ class BoothNotifier extends Notifier<BoothState> {
   /// Runs with a POST in flight: not to be taken for ones the app died in.
   final _posting = <String>{};
 
+  final _restyles = RestyleRuns();
+
   @override
   BoothState build() =>
       BoothState(projects: ref.read(projectStoreProvider).all());
@@ -303,10 +314,7 @@ class BoothNotifier extends Notifier<BoothState> {
     final known = state.byId(project.id) != null;
     state = BoothState(
       projects: known
-          ? [
-              for (final p in state.projects)
-                p.id == project.id ? project : p,
-            ]
+          ? [for (final p in state.projects) p.id == project.id ? project : p]
           : [project, ...state.projects],
       live: state.live,
       connection: state.connection,
@@ -327,11 +335,7 @@ class BoothNotifier extends Notifier<BoothState> {
     } else {
       conn[key] = connection;
     }
-    state = BoothState(
-      projects: state.projects,
-      live: live,
-      connection: conn,
-    );
+    state = BoothState(projects: state.projects, live: live, connection: conn);
   }
 
   /// Saves the project and posts its plan. Returns the project id.
@@ -359,6 +363,18 @@ class BoothNotifier extends Notifier<BoothState> {
       ),
     );
     _posting.add(_key(id, kMainRun));
+    _restyles.start(
+      _key(id, kMainRun),
+      kind: 'booth',
+      plan: plan,
+      project: project,
+    );
+    for (final f in draft.frames) {
+      Telemetry.track('style_pick', {
+        'style': catalogValue(f.styleId, kTelemetryStyleIds),
+        'medium': f.medium.name,
+      });
+    }
     await _put(project);
     await _submit(id, kMainRun);
     return id;
@@ -367,26 +383,27 @@ class BoothNotifier extends Notifier<BoothState> {
   /// The saved plan on the saved source; nothing is recomputed. The old
   /// outputs go only once the server has taken the job, so a refusal (429)
   /// leaves the project as it was.
-  Future<void> _submit(String projectId, String runId) async {
+  Future<void> _submit(String projectId, String runId, [FillIn? fillIn]) async {
     try {
-      await _post(projectId, runId);
+      await _post(projectId, runId, fillIn);
     } finally {
       _posting.remove(_key(projectId, runId));
     }
   }
 
-  Future<void> _post(String projectId, String runId) async {
+  /// [fillIn] sends only the missing steps; the outputs already saved stay.
+  Future<void> _post(String projectId, String runId, [FillIn? fillIn]) async {
     final project = state.byId(projectId)!;
     final run = project.runById(runId)!;
+    final plan = fillIn?.plan ?? RenderPlan.fromJson(run.plan);
     final RenderJob job;
     try {
-      final source = await ref.read(projectFilesProvider).read(run.sourcePath);
+      final source = await ref
+          .read(projectFilesProvider)
+          .read(fillIn?.sourcePath ?? run.sourcePath);
       job = await ref
           .read(renderServiceProvider)
-          .start(
-            await _fit(ref.read(workerProvider), source),
-            RenderPlan.fromJson(run.plan),
-          );
+          .start(await _fit(ref.read(workerProvider), source), plan);
     } on Exception catch (e) {
       final current = state.byId(projectId)!;
       final latest = current.runById(runId)!;
@@ -400,11 +417,17 @@ class BoothNotifier extends Notifier<BoothState> {
           ),
         ),
       );
+      Telemetry.errorShown(backendErrorKind(e));
+      reviewNegative('render');
+      _restyles.end(_key(projectId, runId), backendRefusalResult(e));
       return;
     }
+    _restyles.accepted(_key(projectId, runId));
     final current = state.byId(projectId)!;
     final paths = {...current.stepPaths};
-    run.stepIds.forEach(paths.remove);
+    for (final s in plan.steps) {
+      paths.remove(s.id);
+    }
     await _put(
       current
           .copyWith(stepPaths: paths)
@@ -420,9 +443,45 @@ class BoothNotifier extends Notifier<BoothState> {
     unawaited(_track(projectId, runId, job.jobId));
   }
 
-  /// „Spustit znovu“.
+  /// „Spustit znovu“, or „Dodělat“ when some frames are already saved: then
+  /// only the missing steps go ([fillInPlan]) and cost only their price.
+  ///
+  /// A saved plan carries the prompt text, so a style taken out of the catalog
+  /// (it drew nudity) would render again from an old project: such a run is
+  /// not sent, the project says why instead.
   Future<void> retry(String projectId, String runId) async {
-    if (_posting.add(_key(projectId, runId))) await _submit(projectId, runId);
+    final project = state.byId(projectId);
+    if (project != null &&
+        runId == kMainRun &&
+        project.frames.any((f) => restyleStyleById(f.styleId) == null)) {
+      await _put(
+        project.withRun(
+          project.runById(runId)!.copyWith(error: retiredStyleText()),
+        ),
+      );
+      Telemetry.errorShown('retired_style');
+      return;
+    }
+    if (!_posting.add(_key(projectId, runId))) return;
+    final run = project?.runById(runId);
+    final fillIn = project == null || run == null || runId != kMainRun
+        ? null
+        : fillInPlan(project, run);
+    if (project != null && run != null) {
+      if (fillIn != null) Telemetry.feature('fill_in');
+      _restyles.start(
+        _key(projectId, runId),
+        kind: runId != kMainRun
+            ? 'clip_retry'
+            : fillIn != null
+            ? 'fill_in'
+            : 'retry',
+        plan: fillIn?.plan ?? RenderPlan.fromJson(run.plan),
+        project: project,
+        motionId: run.motionId,
+      );
+    }
+    await _submit(projectId, runId, fillIn);
   }
 
   /// Oživit. Nothing is kept when the server refuses: returns the reason in the device language
@@ -434,9 +493,20 @@ class BoothNotifier extends Notifier<BoothState> {
   ) async {
     final project = state.byId(projectId)!;
     final path = project.pathOf(frameKey);
-    if (path == null) return deviceL10n.frameNotReady;
+    if (path == null) {
+      Telemetry.errorShown('nothing_ready');
+      return deviceL10n.frameNotReady;
+    }
     final clipId = project.nextClipId();
     final plan = clipPlan(clipId, motion);
+    final flowKey = _key(projectId, clipId);
+    _restyles.start(
+      flowKey,
+      kind: 'clip',
+      plan: plan,
+      project: project,
+      motionId: motion.id,
+    );
     final RenderJob job;
     try {
       final bytes = await ref.read(projectFilesProvider).read(path);
@@ -444,8 +514,12 @@ class BoothNotifier extends Notifier<BoothState> {
           .read(renderServiceProvider)
           .start(await _fit(ref.read(workerProvider), bytes), plan);
     } on Exception catch (e) {
+      Telemetry.errorShown(backendErrorKind(e));
+      reviewNegative('render');
+      _restyles.end(flowKey, backendRefusalResult(e));
       return backendErrorText(e);
     }
+    _restyles.accepted(flowKey);
     final current = state.byId(projectId)!;
     await _put(
       current.copyWith(
@@ -491,6 +565,8 @@ class BoothNotifier extends Notifier<BoothState> {
   }
 
   Future<void> delete(String projectId) async {
+    Telemetry.feature('delete');
+    _restyles.cancelProject(projectId);
     await ref.read(projectStoreProvider).delete(projectId);
     await ref.read(projectFilesProvider).deleteProject(projectId);
     state = BoothState(
@@ -514,6 +590,7 @@ class BoothNotifier extends Notifier<BoothState> {
           await for (final status in service.status(jobId)) {
             failures = 0;
             _setLive(key, status);
+            _restyles.progress(key, status);
             if (_alive(projectId) == null) return; // deleted meanwhile
             await _absorb(projectId, jobId, status);
             if (status.finished) {
@@ -570,6 +647,7 @@ class BoothNotifier extends Notifier<BoothState> {
       await _put(
         current.copyWith(stepPaths: {...current.stepPaths, entry.key: path}),
       );
+      Telemetry.activation(); // the first saved result; once per install
     }
   }
 
@@ -583,22 +661,55 @@ class BoothNotifier extends Notifier<BoothState> {
     final project = _alive(projectId);
     if (project == null) return;
     final run = project.runById(runId)!;
+    // After „Dodělat“ the job holds only the missing steps: what failed is
+    // every step of the run without a saved output, and outputs saved before
+    // keep the run partial even when the new job got nothing.
     final failed = [
-      for (final e in status.steps.entries)
-        if (e.value.status == 'error' || e.value.status == 'skipped') e.key,
+      for (final id in run.stepIds)
+        if (!project.stepPaths.containsKey(id)) id,
     ];
-    final next = status.status == 'error'
+    final next = failed.length == run.stepIds.length
         ? RunStatus.failed
         : failed.isEmpty
         ? RunStatus.done
         : RunStatus.partial;
+    final busy = status.steps.values.any((s) => s.busy);
+    final nude = status.steps.values.any((s) => s.discardedAsNude);
+    _restyles.end(
+      _key(projectId, runId),
+      nude
+          ? 'filtered'
+          : busy
+          ? 'queued'
+          : switch (next) {
+              RunStatus.done => 'ok',
+              RunStatus.partial => 'partial',
+              _ => 'error',
+            },
+      stage: 'done',
+      framesOk: run.stepIds.length - failed.length,
+    );
+    if (nude || busy || next == RunStatus.failed) {
+      Telemetry.errorShown(
+        nude
+            ? 'nude'
+            : busy
+            ? 'queue_full'
+            : 'render_failed',
+      );
+      reviewNegative('render');
+    }
     await _put(
       project.withRun(
         run.copyWith(
           status: next,
           jobId: null,
           failed: failed,
-          error: next == RunStatus.failed
+          error: nude
+              ? nudeDiscardedText()
+              : busy
+              ? serverBusyText()
+              : next == RunStatus.failed
               ? deviceL10n.runFailedRefunded
               : null,
         ),
@@ -609,6 +720,9 @@ class BoothNotifier extends Notifier<BoothState> {
   Future<void> _markLost(String projectId, String runId) async {
     final project = _alive(projectId);
     if (project == null) return;
+    _restyles.end(_key(projectId, runId), 'lost');
+    Telemetry.errorShown('lost');
+    reviewNegative('render');
     await _put(
       project.withRun(
         project

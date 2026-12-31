@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +150,61 @@ void main() {
     expect(project(id).error, contains('vrácené'));
   });
 
-  test('404 on poll: lost, and „Spustit znovu“ sends the same plan and source', () async {
+  test('a full render queue says „zkus později“, not a failure', () async {
+    const busy = {
+      'status': 'error',
+      'kind': 'image',
+      'error': 'busy: the render server is busy, try again in a few minutes',
+    };
+    backend.nextScript = [
+      _job('error', {'hair': busy, 's1': stepJson('skipped')}),
+    ];
+    final n = c.read(draftProvider.notifier);
+    await n.analyse(caseNamed('man-bearded').photoBytes());
+    await n.chooseHair(hairStyle, null);
+    n.setFrames([_anime]);
+    final id = await c.read(boothProvider.notifier).start(c.read(draftProvider));
+    await _settle(() => !project(id).status.active);
+    expect(project(id).status, RunStatus.failed);
+    expect(project(id).status.canRetry, isTrue);
+    expect(project(id).error, serverBusyText());
+  });
+
+  test('a frame thrown away for nudity says so', () async {
+    backend.nextScript = [
+      _job('done', {
+        'hair': stepJson('done'),
+        's1': {'status': 'error', 'kind': 'image', 'error': 'nsfw: discarded'},
+      }),
+    ];
+    final n = c.read(draftProvider.notifier);
+    await n.analyse(caseNamed('man-bearded').photoBytes());
+    await n.chooseHair(hairStyle, null);
+    n.setFrames([_anime]);
+    final id = await c.read(boothProvider.notifier).start(c.read(draftProvider));
+    await _settle(() => !project(id).status.active);
+    expect(project(id).status, RunStatus.partial);
+    expect(project(id).error, nudeDiscardedText());
+  });
+
+  test('a busy step in a partial run still says „zkus později“', () async {
+    backend.nextScript = [
+      _job('done', {
+        'hair': stepJson('done'),
+        's1': {'status': 'error', 'kind': 'image', 'error': 'busy: later'},
+      }),
+    ];
+    final n = c.read(draftProvider.notifier);
+    await n.analyse(caseNamed('man-bearded').photoBytes());
+    await n.chooseHair(hairStyle, null);
+    n.setFrames([_anime]);
+    final id = await c.read(boothProvider.notifier).start(c.read(draftProvider));
+    await _settle(() => !project(id).status.active);
+    expect(project(id).status, RunStatus.partial);
+    expect(project(id).error, serverBusyText());
+  });
+
+  test('404 on poll: lost, and the rerun sends only the missing steps', () async {
     backend.nextScript = [
       _job('running', {'beard': stepJson('done'), 'hair': stepJson('running')}),
     ];
@@ -163,9 +218,39 @@ void main() {
     await c.read(boothProvider.notifier).retry(id, kMainRun);
     await _settle(() => project(id).status == RunStatus.done);
     expect(backend.renders, hasLength(2));
-    expect(backend.renders[1]['source'], backend.renders[0]['source']);
-    expect(backend.renders[1]['steps'], backend.renders[0]['steps']);
+    // The saved beard is the new source; the hair edit reads it as the source.
+    expect(backend.renders[1]['source'], base64Encode(utf8.encode('bytes of beard')));
+    final first = backend.renders[0]['steps'] as List;
+    final again = backend.renders[1]['steps'] as List;
+    expect(again.map((s) => s['id']), ['hair', 's1', 's2']);
+    expect(again.first['input'], 'source');
+    expect(again.first['mask'], first[1]['mask']);
+    expect(again.skip(1), first.skip(2));
     expect(project(id).stepPaths.keys, unorderedEquals(['beard', 'hair', 's1', 's2']));
+  });
+
+  test('a partial booth: „Dodělat“ sends only the failed frames', () async {
+    backend.nextScript = [
+      _job('done', {
+        'beard': stepJson('done'),
+        'hair': stepJson('done'),
+        's1': stepJson('done'),
+        's2': stepJson('error', error: 'busy: the render queue is full'),
+      }),
+    ];
+    final id = await c.read(boothProvider.notifier).start(await draft());
+    await _settle(() => project(id).status == RunStatus.partial);
+    expect(project(id).failed, ['s2']);
+    expect(project(id).error, serverBusyText());
+
+    await c.read(boothProvider.notifier).retry(id, kMainRun);
+    await _settle(() => project(id).status == RunStatus.done);
+    final again = backend.renders[1]['steps'] as List;
+    expect(again.map((s) => s['id']), ['s2']);
+    expect(again.single['input'], 'source');
+    expect(backend.renders[1]['source'], base64Encode(utf8.encode('bytes of hair')));
+    expect(project(id).stepPaths.keys, unorderedEquals(['beard', 'hair', 's1', 's2']));
+    expect(project(id).error, isNull);
   });
 
   test('a refused rerun leaves the lost project intact, reason in Czech', () async {
@@ -182,6 +267,21 @@ void main() {
     expect(project(id).status, RunStatus.lost);
     expect(project(id).error, busyText());
     expect(project(id).stepPaths, contains('beard'));
+  });
+
+  test('„Spustit znovu“ never resends a retired style from an old project', () async {
+    backend.refuseNext = 429;
+    final id = await c.read(boothProvider.notifier).start(await draft());
+    expect(project(id).status, RunStatus.rejected);
+    // The same project as saved before the style was taken out.
+    final json = jsonDecode(jsonEncode(project(id).toJson())) as Map<String, dynamic>;
+    (json['frames'] as List).first['styleId'] = 'davinci-chalk';
+    store = MemoryProjectStore([BoothProject.fromJson(json)]);
+    c = container();
+    final sent = backend.renders.length;
+    await c.read(boothProvider.notifier).retry(id, kMainRun);
+    expect(backend.renders, hasLength(sent));
+    expect(project(id).error, retiredStyleText());
   });
 
   test('a refused start stays as a project with its plan and the Czech reason', () async {
