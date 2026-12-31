@@ -6,7 +6,7 @@ import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tsumiki_shared/tsumiki_shared.dart';
 
-import '../l10n/app_localizations.dart';
+import '../l10n/l10n.dart';
 import '../l10n/style_names.dart';
 import '../models/booth_project.dart';
 import '../providers/booth_provider.dart';
@@ -59,6 +59,12 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
     if (error != null && mounted) _say(error);
   }
 
+  String _motionName(BoothRun clip) {
+    final m = motionById(clip.motionId);
+    if (m == null) return clip.motionId ?? context.l10n.clipDefaultName;
+    return catalogName(context, m.cs, m.label);
+  }
+
   void _play(BoothRun clip, BoothProject project) {
     final path = project.stepPaths[clip.id]!;
     Telemetry.feature('clip_play');
@@ -67,7 +73,7 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
         settings: const RouteSettings(name: '/clip'),
         builder: (_) => ClipScreen(
           path: ref.read(projectFilesProvider).absolute(path),
-          title: motionById(clip.motionId)?.cs ?? 'Klip',
+          title: _motionName(clip),
         ),
       ),
     );
@@ -111,10 +117,11 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
     });
     try {
       final path = await _writeStrip(project);
+      if (!mounted) return;
       if (path == null) {
         flow.end('empty');
         Telemetry.errorShown('nothing_ready');
-        _say('Zatím není hotový žádný rámeček.');
+        _say(context.l10n.nothingReady);
       } else {
         final ok = await use(path);
         flow.end(ok ? 'ok' : 'cancel');
@@ -124,7 +131,7 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
       flow.end('error');
       Telemetry.errorShown('export');
       reviewNegative('export');
-      _say('Pás se nepodařilo uložit do Fotek.');
+      if (mounted) _say(context.l10n.stripSaveFailed);
     } finally {
       flow.end('error'); // anything else that threw; no-op once ended
       if (mounted) setState(() => _working = false);
@@ -147,18 +154,18 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
     final run = project.run;
     final key = '${project.id}/$kMainRun';
     final scheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-    final tiles = project.tiles(styleName: (id) => styleName(l10n, id));
+    final l = context.l10n;
+    final tiles = project.tiles(styleName: (id) => styleName(l, id));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Fotobuňka')),
+      appBar: AppBar(title: Text(l.boothTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             if (run.status.active)
               StageBanner(
-                text: stageText(project, booth.live[key]),
+                text: stageText(project, booth.live[key], l),
                 problem: booth.connection[key],
               ),
             if (run.error != null)
@@ -170,7 +177,7 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'Některé rámečky se nepovedly. Generace za ně jsou vrácené.',
+                  l.boothSomeFailed,
                   style: TextStyle(color: scheme.error),
                 ),
               ),
@@ -184,8 +191,8 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
                       onPressed: () => notifier.retry(project.id, kMainRun),
                       child: Text(
                         fillIn == null
-                            ? 'Spustit znovu (${RenderPlan.fromJson(run.plan).cost})'
-                            : 'Dodělat (${fillIn.plan.cost})',
+                            ? l.rerunCost(RenderPlan.fromJson(run.plan).cost)
+                            : l.fillInCost(fillIn.plan.cost),
                       ),
                     );
                   },
@@ -208,9 +215,9 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
             ),
             const SizedBox(height: 16),
             SegmentedButton<StripLayout>(
-              segments: const [
-                ButtonSegment(value: StripLayout.grid, label: Text('Mřížka')),
-                ButtonSegment(value: StripLayout.strip, label: Text('Pás')),
+              segments: [
+                ButtonSegment(value: StripLayout.grid, label: Text(l.layoutGrid)),
+                ButtonSegment(value: StripLayout.strip, label: Text(l.layoutStrip)),
               ],
               selected: {_layout},
               onSelectionChanged: (s) {
@@ -229,10 +236,10 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
                         ? null
                         : () => _export(project, 'photos', (path) async {
                             await Gal.putImage(path);
-                            _say('Pás je ve Fotkách.');
+                            _say(l.stripSaved);
                             return true;
                           }),
-                    child: const Text('Uložit do Fotek'),
+                    child: Text(l.saveToPhotos),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -250,7 +257,7 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
                                       r.status != ShareResultStatus.dismissed,
                                 ),
                           ),
-                    child: const Text('Sdílet'),
+                    child: Text(l.share),
                   ),
                 ),
               ],
@@ -283,7 +290,8 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
   }
 
   Widget _clipRow(BoothProject project, BoothRun clip, BoothState booth) {
-    final name = motionById(clip.motionId)?.cs ?? clip.motionId ?? 'Klip';
+    final l = context.l10n;
+    final name = _motionName(clip);
     final ready = project.stepPaths.containsKey(clip.id);
     final problem = booth.connection['${project.id}/${clip.id}'];
     return ListTile(
@@ -293,14 +301,14 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
         problem ??
             clip.error ??
             (clip.status.active
-                ? 'Oživuji…'
+                ? l.clipAnimating
                 : ready
-                ? 'Hotovo'
-                : 'Nepovedlo se. Generace jsou vrácené.'),
+                ? l.clipDone
+                : l.clipFailed),
       ),
       trailing: ready
           ? IconButton(
-              tooltip: 'Přehrát klip',
+              tooltip: l.playClip,
               icon: const Icon(Icons.play_arrow),
               onPressed: () => _play(clip, project),
             )
@@ -308,7 +316,7 @@ class _BoothScreenState extends ConsumerState<BoothScreen> {
           ? TextButton(
               onPressed: () =>
                   ref.read(boothProvider.notifier).retry(project.id, clip.id),
-              child: const Text('Spustit znovu'),
+              child: Text(l.rerun),
             )
           : null,
     );

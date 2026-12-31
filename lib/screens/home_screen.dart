@@ -2,10 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
-import '../l10n/app_localizations.dart';
+import '../l10n/l10n.dart';
 import '../models/booth_project.dart';
 import '../providers/booth_provider.dart';
 import '../providers/core_providers.dart';
@@ -14,13 +15,13 @@ import '../theme.dart';
 import 'booth_screen.dart';
 import 'selfie_step.dart';
 
-String _statusText(BoothProject p) => switch (p.status) {
-  RunStatus.starting || RunStatus.running => 'Probíhá',
-  RunStatus.done => '${p.tiles().length} rámečků',
-  RunStatus.partial => 'Část se nepovedla',
-  RunStatus.failed => 'Nepovedlo se',
-  RunStatus.rejected => 'Nespuštěno',
-  RunStatus.lost => 'Ztraceno na serveru',
+String _statusText(AppLocalizations l, BoothProject p) => switch (p.status) {
+  RunStatus.starting || RunStatus.running => l.statusRunning,
+  RunStatus.done => l.statusDone(p.tiles().length),
+  RunStatus.partial => l.statusPartial,
+  RunStatus.failed => l.statusFailed,
+  RunStatus.rejected => l.statusRejected,
+  RunStatus.lost => l.statusLost,
 };
 
 class HomeScreen extends ConsumerWidget {
@@ -31,15 +32,16 @@ class HomeScreen extends ConsumerWidget {
     final projects = ref.watch(boothProvider).projects;
     final config = ref.watch(configProvider);
     final files = ref.watch(projectFilesProvider);
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
         title: Telemetry.isConfigured
             ? GestureDetector(
                 // Hidden: marks the owner's own phone as a tester device.
                 onLongPress: () => _toggleTesterDevice(context),
-                child: const Text('Restyler'),
+                child: Text(l.appTitle),
               )
-            : const Text('Restyler'),
+            : Text(l.appTitle),
         actions: [
           if (Telemetry.isConfigured || canOpenStorePage) const _MoreMenu(),
         ],
@@ -52,18 +54,17 @@ class HomeScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  'Tenhle build nemá token serveru (make run, .env.local). '
-                  'Analýza funguje, render ne.',
+                  l.homeNoToken,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
             Expanded(
               child: projects.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
-                        padding: EdgeInsets.all(32),
+                        padding: const EdgeInsets.all(32),
                         child: Text(
-                          'Zatím tu nic není. Začni selfie.',
+                          l.homeEmpty,
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -87,13 +88,14 @@ class HomeScreen extends ConsumerWidget {
                                   const SizedBox.shrink(),
                             ),
                           ),
-                          title: Text(_statusText(p)),
+                          title: Text(_statusText(l, p)),
                           subtitle: Text(
-                            '${p.createdAt.day}. ${p.createdAt.month}. '
-                            '${p.createdAt.year}',
+                            DateFormat.yMd(
+                              Localizations.localeOf(context).toString(),
+                            ).format(p.createdAt),
                           ),
                           trailing: IconButton(
-                            tooltip: 'Smazat',
+                            tooltip: l.delete,
                             icon: const Icon(Icons.delete_outline),
                             onPressed: () =>
                                 ref.read(boothProvider.notifier).delete(p.id),
@@ -120,7 +122,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   );
                 },
-                child: const Text('Nová fotobuňka'),
+                child: Text(l.homeNew),
               ),
             ),
           ],
@@ -151,7 +153,7 @@ class _MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     return PopupMenuButton<void>(
       tooltip: l10n.menuMore,
       itemBuilder: (_) => [

@@ -167,7 +167,7 @@ void main() {
     await _settle(() => !project(id).status.active);
     expect(project(id).status, RunStatus.failed);
     expect(project(id).status.canRetry, isTrue);
-    expect(project(id).error, kServerBusyText);
+    expect(project(id).error, serverBusyText());
   });
 
   test('a frame thrown away for nudity says so', () async {
@@ -184,7 +184,7 @@ void main() {
     final id = await c.read(boothProvider.notifier).start(c.read(draftProvider));
     await _settle(() => !project(id).status.active);
     expect(project(id).status, RunStatus.partial);
-    expect(project(id).error, kNudeDiscardedText);
+    expect(project(id).error, nudeDiscardedText());
   });
 
   test('a busy step in a partial run still says „zkus později“', () async {
@@ -201,7 +201,7 @@ void main() {
     final id = await c.read(boothProvider.notifier).start(c.read(draftProvider));
     await _settle(() => !project(id).status.active);
     expect(project(id).status, RunStatus.partial);
-    expect(project(id).error, kServerBusyText);
+    expect(project(id).error, serverBusyText());
   });
 
   test('404 on poll: lost, and the rerun sends only the missing steps', () async {
@@ -241,7 +241,7 @@ void main() {
     final id = await c.read(boothProvider.notifier).start(await draft());
     await _settle(() => project(id).status == RunStatus.partial);
     expect(project(id).failed, ['s2']);
-    expect(project(id).error, kServerBusyText);
+    expect(project(id).error, serverBusyText());
 
     await c.read(boothProvider.notifier).retry(id, kMainRun);
     await _settle(() => project(id).status == RunStatus.done);
@@ -265,7 +265,7 @@ void main() {
     backend.refuseNext = 429;
     await c.read(boothProvider.notifier).retry(id, kMainRun);
     expect(project(id).status, RunStatus.lost);
-    expect(project(id).error, kBusyText);
+    expect(project(id).error, busyText());
     expect(project(id).stepPaths, contains('beard'));
   });
 
@@ -281,14 +281,14 @@ void main() {
     final sent = backend.renders.length;
     await c.read(boothProvider.notifier).retry(id, kMainRun);
     expect(backend.renders, hasLength(sent));
-    expect(project(id).error, kRetiredStyleText);
+    expect(project(id).error, retiredStyleText());
   });
 
   test('a refused start stays as a project with its plan and the Czech reason', () async {
     backend.refuseNext = 429;
     final id = await c.read(boothProvider.notifier).start(await draft());
     expect(project(id).status, RunStatus.rejected);
-    expect(project(id).error, kBusyText);
+    expect(project(id).error, busyText());
     await c.read(boothProvider.notifier).retry(id, kMainRun);
     await _settle(() => project(id).status == RunStatus.done);
     expect(project(id).error, isNull);
@@ -377,7 +377,7 @@ void main() {
     final error = await c
         .read(boothProvider.notifier)
         .startClip(id, 's1', testWan);
-    expect(error, kBusyText);
+    expect(error, busyText());
     expect(project(id).clips, isEmpty);
   });
 
@@ -438,7 +438,7 @@ void main() {
     expect(await n.analyse(caseNamed('man-short').photoBytes()), isTrue);
     await n.chooseBeard(testShave);
     final d = fresh.read(draftProvider);
-    expect(d.error, kMaskErrors['no_beard_to_shave']);
+    expect(d.error, maskTextForCode('no_beard_to_shave'));
     expect(d.beardEdit, isNull);
     expect(d.beard, isNull);
   });

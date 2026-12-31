@@ -6,6 +6,7 @@ import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:tsumiki_shared/tsumiki_shared.dart';
 import 'package:uuid/uuid.dart';
 
+import '../l10n/l10n.dart';
 import '../models/booth_project.dart';
 import '../services/analysis.dart';
 import '../services/errors.dart';
@@ -455,7 +456,7 @@ class BoothNotifier extends Notifier<BoothState> {
         project.frames.any((f) => restyleStyleById(f.styleId) == null)) {
       await _put(
         project.withRun(
-          project.runById(runId)!.copyWith(error: kRetiredStyleText),
+          project.runById(runId)!.copyWith(error: retiredStyleText()),
         ),
       );
       Telemetry.errorShown('retired_style');
@@ -483,7 +484,7 @@ class BoothNotifier extends Notifier<BoothState> {
     await _submit(projectId, runId, fillIn);
   }
 
-  /// Oživit. Nothing is kept when the server refuses: returns the Czech reason
+  /// Oživit. Nothing is kept when the server refuses: returns the reason in the device language
   /// (the 429 of a running render, typically) and the booth stays as it was.
   Future<String?> startClip(
     String projectId,
@@ -494,7 +495,7 @@ class BoothNotifier extends Notifier<BoothState> {
     final path = project.pathOf(frameKey);
     if (path == null) {
       Telemetry.errorShown('nothing_ready');
-      return 'Tenhle rámeček ještě není hotový.';
+      return deviceL10n.frameNotReady;
     }
     final clipId = project.nextClipId();
     final plan = clipPlan(clipId, motion);
@@ -554,7 +555,7 @@ class BoothNotifier extends Notifier<BoothState> {
             project.withRun(
               run.copyWith(
                 status: RunStatus.rejected,
-                error: 'Render se nepodařilo spustit.',
+                error: deviceL10n.runNotStarted,
               ),
             ),
           );
@@ -705,11 +706,11 @@ class BoothNotifier extends Notifier<BoothState> {
           jobId: null,
           failed: failed,
           error: nude
-              ? kNudeDiscardedText
+              ? nudeDiscardedText()
               : busy
-              ? kServerBusyText
+              ? serverBusyText()
               : next == RunStatus.failed
-              ? 'Render se nepovedl. Generace jsou vrácené.'
+              ? deviceL10n.runFailedRefunded
               : null,
         ),
       ),
@@ -729,7 +730,7 @@ class BoothNotifier extends Notifier<BoothState> {
             .copyWith(
               status: RunStatus.lost,
               jobId: null,
-              error: 'Server se mezitím restartoval a render ztratil.',
+              error: deviceL10n.runLost,
             ),
       ),
     );
